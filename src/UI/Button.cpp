@@ -174,6 +174,11 @@ void Button::setEnabled(bool enabled)
     }
 }
 
+bool Button::isEnabled() const
+{
+    return enabled;
+}
+
 void Button::setText(const std::string& text)
 {
     // Store the label that will be drawn on the next frame.

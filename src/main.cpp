@@ -35,6 +35,15 @@ int main()
         input.primaryPressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
         input.primaryReleased = IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
         input.primaryDown = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+        const Vector2 mouseDelta = GetMouseDelta();
+        input.mouseMoved = mouseDelta.x != 0.0f || mouseDelta.y != 0.0f;
+
+        input.confirmPressed = IsKeyPressed(KEY_Z);
+        input.cancelPressed = IsKeyPressed(KEY_X);
+        input.menuUpPressed = IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP);
+        input.menuDownPressed = IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN);
+        input.menuLeftPressed = IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT);
+        input.menuRightPressed = IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT);
 
         input.moveUp = IsKeyDown(KEY_W) || IsKeyDown(KEY_UP);
         input.moveDown = IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN);
