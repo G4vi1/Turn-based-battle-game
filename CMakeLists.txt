@@ -14,15 +14,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
-add_executable(raylib-smoke
-    src/raylib_smoke.cpp
-)
-target_compile_features(raylib-smoke PRIVATE cxx_std_17)
-target_link_libraries(raylib-smoke PRIVATE raylib)
-
-find_package(SDL3 REQUIRED)
-find_package(SDL3_ttf REQUIRED)
-
 add_executable(game
     src/main.cpp
     src/Battle.cpp
@@ -50,7 +41,5 @@ add_executable(game
 )
 
 target_include_directories(game PRIVATE include)
-target_link_libraries(game PRIVATE
-    SDL3::SDL3
-    SDL3_ttf::SDL3_ttf
-)
+target_compile_features(game PRIVATE cxx_std_17)
+target_link_libraries(game PRIVATE raylib)

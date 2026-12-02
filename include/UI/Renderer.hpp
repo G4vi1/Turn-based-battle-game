@@ -1,24 +1,22 @@
 #ifndef RENDERER_HPP
 #define RENDERER_HPP
 
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
+#include "UiColor.hpp"
 #include <cstdint>
 
 /*
-    Renderer draws the game's visual elements on the screen. It encapsulates
-    the SDL operations used to create a window, draw graphics and text, and
-    manage graphical resources.
+    Renderer draws the game's visual elements on the screen. It hides the
+    graphics library from the other interface classes.
 */
 class Renderer
 {
 public:
 
-    // Initializes SDL, the window and the renderer.
+    // Initializes raylib and creates the game window.
 
     bool initialize();
 
-    // Shuts down SDL and releases resources.
+    // Closes the window and releases graphical resources.
 
     void shutdown();
 
@@ -67,18 +65,8 @@ public:
     );
 
 private:
-
-    // These pointers are private so only Renderer can manage these resources.
-
-    // The SDL window pointer used for rendering.
-
-    SDL_Window* window = nullptr;
-
-    // The SDL renderer used for drawing.
-
-    SDL_Renderer* renderer = nullptr;
-
-    TTF_Font* font = nullptr;
+    // Drawing operations use the last color selected by setDrawColor.
+    UiColor currentColor{255, 255, 255, 255};
 };
 
 #endif

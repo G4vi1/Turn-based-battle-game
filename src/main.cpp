@@ -4,110 +4,48 @@
 #include "GameData/Characters.hpp"
 #include "Battle.hpp"
 
-#include <SDL3/SDL.h>
+#include <raylib.h>
 #include <iostream>
 
 using namespace std;
 
 int main()
 {
-    // Creates the renderer responsible for
-    // communicating with SDL.
-
     Renderer renderer;
-
-    // Initializes SDL, the window and the renderer.
 
     if (!renderer.initialize())
     {
-        cout << "Failed to initialize SDL.\n";
+        cout << "Failed to initialize raylib.\n";
         return 1;
     }
-
-    // Creates the battle screen responsible for
 
     Character hero = createHero();
     Character enemy = createEnemy();
     Battle battle(hero, enemy);
+    BattleScreen battleScreen(renderer, battle);
 
-    // Creates the battle screen responsible for
-
-    BattleScreen battleScreen(
-        renderer,
-        battle
-    );
-
-    // Main application loop control.
-
-    bool running = true;
-
-    SDL_Event event;
-    Uint64 previousFrameTime = SDL_GetTicks();
-
-    // Main loop.
-
-    while (running)
+    // raylib updates its input state once per frame.
+    while (!WindowShouldClose() && !battleScreen.shouldClose())
     {
+        const Vector2 mousePosition = GetMousePosition();
+
         InputState input;
+        input.mouseX = mousePosition.x;
+        input.mouseY = mousePosition.y;
+        input.primaryPressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+        input.primaryReleased = IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
+        input.primaryDown = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
 
-        const Uint64 currentFrameTime = SDL_GetTicks();
-        const float deltaTime =
-            static_cast<float>(currentFrameTime - previousFrameTime) / 1000.0f;
-        previousFrameTime = currentFrameTime;
-
-        // Processes every SDL event generated
-        // since the previous frame.
-
-        while (SDL_PollEvent(&event)){
-        
-            if (event.type == SDL_EVENT_QUIT){
-                running = false;
-            }
-
-            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
-                event.button.button == SDL_BUTTON_LEFT)
-            {
-                input.primaryPressed = true;
-            }
-
-            if (event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
-                event.button.button == SDL_BUTTON_LEFT)
-            {
-                input.primaryReleased = true;
-            }
-        }
-
-        const auto mouseButtons = SDL_GetMouseState(&input.mouseX, &input.mouseY);
-        input.primaryDown = (mouseButtons & SDL_BUTTON_LMASK) != 0;
-
-        const bool* keyboardState = SDL_GetKeyboardState(nullptr);
-        input.moveUp = keyboardState[SDL_SCANCODE_W] || keyboardState[SDL_SCANCODE_UP];
-        input.moveDown = keyboardState[SDL_SCANCODE_S] || keyboardState[SDL_SCANCODE_DOWN];
-        input.moveLeft = keyboardState[SDL_SCANCODE_A] || keyboardState[SDL_SCANCODE_LEFT];
-        input.moveRight = keyboardState[SDL_SCANCODE_D] || keyboardState[SDL_SCANCODE_RIGHT];
+        input.moveUp = IsKeyDown(KEY_W) || IsKeyDown(KEY_UP);
+        input.moveDown = IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN);
+        input.moveLeft = IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT);
+        input.moveRight = IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT);
 
         battleScreen.handleInput(input);
-
-        if (battleScreen.shouldClose())
-        {
-            running = false;
-        }
-
-        if (!running)
-        {
-            break;
-        }
-
-        battleScreen.update(deltaTime, input);
-
-        // Draws the entire battle screen.
-
+        battleScreen.update(GetFrameTime(), input);
         battleScreen.draw();
     }
 
-    // Releases SDL resources.
-
     renderer.shutdown();
-
     return 0;
 }

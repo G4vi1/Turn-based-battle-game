@@ -1,4 +1,5 @@
 #include "UI/BattleScreen.hpp"
+#include <chrono>
 #include <iostream>
 #include <string>
 
@@ -30,6 +31,12 @@ constexpr float BULLET_HELL_X = 440.0f;
 constexpr float BULLET_HELL_Y = 245.0f;
 constexpr float DEFAULT_BULLET_HELL_WIDTH = 400.0f;
 constexpr float DEFAULT_BULLET_HELL_HEIGHT = 250.0f;
+
+std::uint64_t currentTimeMilliseconds()
+{
+    const auto now = std::chrono::steady_clock::now().time_since_epoch();
+    return std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
+}
 }
 
 // Stores references to the active battle and creates the fixed UI controls.
@@ -686,9 +693,9 @@ void BattleScreen::drawTurnIndicator()
 
 void BattleScreen::startEffect(int effect)
 {
-    // Store the effect and the SDL timestamp at which it should disappear.
+    // Store the effect and the timestamp at which it should disappear.
     activeEffect = static_cast<VisualEffect>(effect);
-    effectEndsAt = SDL_GetTicks() + EFFECT_DURATION_MS;
+    effectEndsAt = currentTimeMilliseconds() + EFFECT_DURATION_MS;
 }
 
 void BattleScreen::drawBattleEffect()
@@ -699,7 +706,7 @@ void BattleScreen::drawBattleEffect()
         return;
     }
 
-    if (SDL_GetTicks() >= effectEndsAt)
+    if (currentTimeMilliseconds() >= effectEndsAt)
     {
         activeEffect = VisualEffect::NONE;
         return;
