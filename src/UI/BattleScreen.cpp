@@ -4,8 +4,17 @@
 
 using namespace std;
 
+/*
+    BattleScreen connects battle rules to the visual interface.
+
+    It draws the current screen, translates InputState into player actions,
+    changes between interface states, and displays temporary battle effects.
+    Battle calculations remain inside Battle and Character.
+*/
+
 namespace
 {
+// Layout and timing values used only by this source file.
 constexpr float WINDOW_WIDTH = 1280.0f;
 constexpr float WINDOW_HEIGHT = 720.0f;
 constexpr float PANEL_X = 40.0f;
@@ -16,14 +25,14 @@ constexpr float PANEL_HEIGHT = 140.0f;
 constexpr float ACTION_BUTTON_Y = 582.0f;
 constexpr float SKILL_BUTTON_Y = 550.0f;
 constexpr float SKILL_BUTTON_HEIGHT = 50.0f;
-constexpr Uint64 EFFECT_DURATION_MS = 700;
+constexpr std::uint64_t EFFECT_DURATION_MS = 700;
 constexpr float BULLET_HELL_X = 440.0f;
 constexpr float BULLET_HELL_Y = 245.0f;
 constexpr float DEFAULT_BULLET_HELL_WIDTH = 400.0f;
 constexpr float DEFAULT_BULLET_HELL_HEIGHT = 250.0f;
 }
 
-// Constructor
+// Stores references to the active battle and creates the fixed UI controls.
 
 BattleScreen::BattleScreen(
     Renderer& renderer,
@@ -57,7 +66,7 @@ BattleScreen::BattleScreen(
     updateItemButtons();
 }
 
-
+// Draws one complete frame according to the current screen state.
 void BattleScreen::draw(){
     renderer.clear();
 
@@ -112,31 +121,30 @@ void BattleScreen::draw(){
     renderer.present();
 }
 
-void BattleScreen::update(float deltaTime)
+void BattleScreen::update(float deltaTime, const InputState& input)
 {
+    // Real-time movement is only processed during the Bullet Hell phase.
     if (state != BattleScreenState::BULLET_HELL)
     {
         return;
     }
 
-    const bool* keyboardState = SDL_GetKeyboardState(nullptr);
-
-    if (keyboardState[SDL_SCANCODE_W] || keyboardState[SDL_SCANCODE_UP])
+    if (input.moveUp)
     {
         battle.moveBulletHellSoulUp(deltaTime);
     }
 
-    if (keyboardState[SDL_SCANCODE_S] || keyboardState[SDL_SCANCODE_DOWN])
+    if (input.moveDown)
     {
         battle.moveBulletHellSoulDown(deltaTime);
     }
 
-    if (keyboardState[SDL_SCANCODE_A] || keyboardState[SDL_SCANCODE_LEFT])
+    if (input.moveLeft)
     {
         battle.moveBulletHellSoulLeft(deltaTime);
     }
 
-    if (keyboardState[SDL_SCANCODE_D] || keyboardState[SDL_SCANCODE_RIGHT])
+    if (input.moveRight)
     {
         battle.moveBulletHellSoulRight(deltaTime);
     }
@@ -317,69 +325,68 @@ void BattleScreen::drawEnemyPanel()
     }
 }
 
-void BattleScreen::handleEvent(const SDL_Event& event)
+void BattleScreen::handleInput(const InputState& input)
 {
-    if (event.type == SDL_EVENT_MOUSE_MOTION)
+    // Hover uses the current mouse position and is refreshed every frame.
+    const float mouseX = input.mouseX;
+    const float mouseY = input.mouseY;
+
+    if (state == BattleScreenState::ACTIONS)
     {
-        float mouseX = event.motion.x;
-        float mouseY = event.motion.y;
+        skillButton.setHovered(
+            skillButton.isHovered(mouseX, mouseY)
+        );
 
-        if (state == BattleScreenState::ACTIONS)
-        {
-            skillButton.setHovered(
-                skillButton.isHovered(mouseX, mouseY)
-            );
+        itemButton.setHovered(
+            itemButton.isHovered(mouseX, mouseY)
+        );
 
-            itemButton.setHovered(
-                itemButton.isHovered(mouseX, mouseY)
-            );
+        defendButton.setHovered(
+            defendButton.isHovered(mouseX, mouseY)
+        );
+    }
+    else if (state == BattleScreenState::SKILLS || state == BattleScreenState::ITEMS)
+    {
+        vector<Button>& buttons = state == BattleScreenState::SKILLS
+                                    ? skillButtons
+                                    : itemButtons;
+        for (Button& button : buttons)
+        {
+            button.setHovered(button.isHovered(mouseX, mouseY));
+        }
 
-            defendButton.setHovered(
-                defendButton.isHovered(mouseX, mouseY)
-            );
-        }
-        else if (state == BattleScreenState::SKILLS || state == BattleScreenState::ITEMS)
-        {
-            vector<Button>& buttons = state == BattleScreenState::SKILLS
-                                        ? skillButtons
-                                        : itemButtons;
-            for (Button& button : buttons)
-            {
-                button.setHovered(button.isHovered(mouseX, mouseY));
-            }
-
-            backButton.setHovered(
-                backButton.isHovered(mouseX, mouseY)
-            );
-        }
-        else if (state == BattleScreenState::ENEMY_TURN)
-        {
-            continueButton.setHovered(continueButton.isHovered(mouseX, mouseY));
-        }
-        else if (state == BattleScreenState::FINISHED)
-        {
-            restartButton.setHovered(restartButton.isHovered(mouseX, mouseY));
-            exitButton.setHovered(exitButton.isHovered(mouseX, mouseY));
-        }
+        backButton.setHovered(
+            backButton.isHovered(mouseX, mouseY)
+        );
+    }
+    else if (state == BattleScreenState::ENEMY_TURN)
+    {
+        continueButton.setHovered(continueButton.isHovered(mouseX, mouseY));
+    }
+    else if (state == BattleScreenState::FINISHED)
+    {
+        restartButton.setHovered(restartButton.isHovered(mouseX, mouseY));
+        exitButton.setHovered(exitButton.isHovered(mouseX, mouseY));
     }
 
-    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+    if (input.primaryPressed)
     {
+        // A press is true for one frame, so an action runs only once per click.
         if (state == BattleScreenState::ACTIONS)
         {
-            if (skillButton.isClicked(event))
+            if (skillButton.isClicked(input))
             {
                 skillButton.setPressed(true);
                 state = BattleScreenState::SKILLS;
             }
 
-            if (itemButton.isClicked(event))
+            if (itemButton.isClicked(input))
             {
                 itemButton.setPressed(true);
                 state = BattleScreenState::ITEMS;
             }
 
-            if (defendButton.isClicked(event))
+            if (defendButton.isClicked(input))
             {
                 defendButton.setPressed(true);
                 performHeroDefense();
@@ -389,7 +396,7 @@ void BattleScreen::handleEvent(const SDL_Event& event)
         {
             for (size_t index = 0; index < skillButtons.size(); ++index)
             {
-                if (skillButtons[index].isClicked(event))
+                if (skillButtons[index].isClicked(input))
                 {
                     skillButtons[index].setPressed(true);
                     performHeroSkill(index);
@@ -397,7 +404,7 @@ void BattleScreen::handleEvent(const SDL_Event& event)
                 }
             }
 
-            if (backButton.isClicked(event)){
+            if (backButton.isClicked(input)){
                 backButton.setPressed(true);
                 state = BattleScreenState::ACTIONS;
             }
@@ -406,7 +413,7 @@ void BattleScreen::handleEvent(const SDL_Event& event)
         {
             for (size_t index = 0; index < itemButtons.size(); ++index)
             {
-                if (itemButtons[index].isClicked(event))
+                if (itemButtons[index].isClicked(input))
                 {
                     itemButtons[index].setPressed(true);
                     performHeroItem(index);
@@ -414,7 +421,7 @@ void BattleScreen::handleEvent(const SDL_Event& event)
                 }
             }
 
-            if (backButton.isClicked(event))
+            if (backButton.isClicked(input))
             {
                 backButton.setPressed(true);
                 state = BattleScreenState::ACTIONS;
@@ -422,7 +429,7 @@ void BattleScreen::handleEvent(const SDL_Event& event)
         }
         else if (state == BattleScreenState::ENEMY_TURN)
         {
-            if (continueButton.isClicked(event))
+            if (continueButton.isClicked(input))
             {
                 continueButton.setPressed(true);
                 performEnemyTurn();
@@ -430,12 +437,12 @@ void BattleScreen::handleEvent(const SDL_Event& event)
         }
         else if (state == BattleScreenState::FINISHED)
         {
-            if (restartButton.isClicked(event))
+            if (restartButton.isClicked(input))
             {
                 restartButton.setPressed(true);
                 restartBattle();
             }
-            else if (exitButton.isClicked(event))
+            else if (exitButton.isClicked(input))
             {
                 exitButton.setPressed(true);
                 closeRequested = true;
@@ -443,8 +450,9 @@ void BattleScreen::handleEvent(const SDL_Event& event)
         }
     }
 
-    if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+    if (input.primaryReleased)
     {
+        // Release every visual pressed state when the primary button is released.
         skillButton.setPressed(false);
         for (Button& skillButton : skillButtons)
         {
@@ -465,6 +473,7 @@ void BattleScreen::handleEvent(const SDL_Event& event)
 
 void BattleScreen::performHeroSkill(size_t skillIndex)
 {
+    // Ask Battle to validate and execute the selected skill.
     string heroMessage;
 
     if (!battle.heroUseSkill(skillIndex, heroMessage))
@@ -496,6 +505,7 @@ void BattleScreen::performHeroSkill(size_t skillIndex)
 
 void BattleScreen::performHeroDefense()
 {
+    // Defense finishes the hero action and passes control to the enemy.
     battle.heroDefend(battleMessage);
     addBattleLog(battleMessage);
     startEffect(static_cast<int>(VisualEffect::HERO_DEFEND));
@@ -504,6 +514,7 @@ void BattleScreen::performHeroDefense()
 
 void BattleScreen::performHeroItem(size_t itemIndex)
 {
+    // Invalid item use keeps the item screen open and shows the reason.
     string heroMessage;
 
     if (!battle.heroUseItem(itemIndex, heroMessage))
@@ -520,6 +531,7 @@ void BattleScreen::performHeroItem(size_t itemIndex)
 
 void BattleScreen::performEnemyTurn()
 {
+    // Some enemy turns start Bullet Hell instead of resolving immediately.
     if (battle.startEnemyBulletHell(battleMessage))
     {
         addBattleLog(battleMessage);
@@ -549,6 +561,7 @@ void BattleScreen::performEnemyTurn()
 
 void BattleScreen::drawBulletHell()
 {
+    // Convert arena-local positions into positions inside the game window.
     const Arena& arena = battle.getBulletHellArena();
     const float arenaX = BULLET_HELL_X +
         (DEFAULT_BULLET_HELL_WIDTH - arena.getWidth()) / 2.0f;
@@ -600,6 +613,7 @@ void BattleScreen::drawBulletHell()
 
 void BattleScreen::restartBattle()
 {
+    // Reset both the battle model and the temporary interface state.
     battle.reset();
     battleMessage.clear();
     battleLog.clear();
@@ -610,6 +624,7 @@ void BattleScreen::restartBattle()
 
 bool BattleScreen::shouldClose() const
 {
+    // main.cpp reads this flag and owns the application loop shutdown.
     return closeRequested;
 }
 
@@ -627,6 +642,7 @@ void BattleScreen::drawActionSlots()
 
 void BattleScreen::addBattleLog(const string& message)
 {
+    // Keep only the latest messages so they fit inside the log panel.
     battleLog.push_back(message);
 
     constexpr size_t MAX_LOG_ENTRIES = 4;
@@ -638,6 +654,7 @@ void BattleScreen::addBattleLog(const string& message)
 
 void BattleScreen::drawBattleLog()
 {
+    // Draw each message on a separate line.
     renderer.drawText("BATTLE LOG", 70, 210, 16);
 
     for (size_t index = 0; index < battleLog.size(); ++index)
@@ -648,6 +665,7 @@ void BattleScreen::drawBattleLog()
 
 void BattleScreen::drawTurnIndicator()
 {
+    // Select a label that describes the current battle phase.
     const char* turnText = "ARCHANGEL'S TURN";
 
     if (state == BattleScreenState::ENEMY_TURN)
@@ -668,12 +686,14 @@ void BattleScreen::drawTurnIndicator()
 
 void BattleScreen::startEffect(int effect)
 {
+    // Store the effect and the SDL timestamp at which it should disappear.
     activeEffect = static_cast<VisualEffect>(effect);
     effectEndsAt = SDL_GetTicks() + EFFECT_DURATION_MS;
 }
 
 void BattleScreen::drawBattleEffect()
 {
+    // Expired effects are cleared before anything is drawn.
     if (activeEffect == VisualEffect::NONE)
     {
         return;
@@ -686,9 +706,9 @@ void BattleScreen::drawBattleEffect()
     }
 
     const char* label = "IMPACT!";
-    Uint8 red = 190;
-    Uint8 green = 60;
-    Uint8 blue = 60;
+    std::uint8_t red = 190;
+    std::uint8_t green = 60;
+    std::uint8_t blue = 60;
 
     if (activeEffect == VisualEffect::HERO_HEAL)
     {
@@ -720,6 +740,7 @@ void BattleScreen::drawBattleEffect()
 
 void BattleScreen::drawBottom()
 {
+    // Draw the shared lower panel used by the skill and item menus.
     // Hero status
     drawHeroPanel();
 
@@ -783,6 +804,7 @@ void BattleScreen::updateSkillButtons()
 
 void BattleScreen::updateItemButtons()
 {
+    // Rebuild the controls because quantities and usability can change.
     const vector<InventorySlot>& slots = hero.getInventory().getSlots();
     itemButtons.clear();
     itemButtons.reserve(slots.size());

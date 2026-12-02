@@ -1,5 +1,12 @@
 #include "UI/Button.hpp"
 
+/*
+    Button represents a rectangular interface control.
+
+    It stores its visual state, draws itself through Renderer, and uses the
+    library-independent InputState to detect hover and click interactions.
+*/
+
 // Constructor.
 //
 // Stores the position, dimensions,
@@ -107,19 +114,19 @@ void Button::draw(Renderer& renderer)
 
 // Checks whether the button was clicked.
 
-bool Button::isClicked(const SDL_Event& event)
+bool Button::isClicked(const InputState& input) const
 {
-    // Only react to mouse button presses.
+    // Only react once, on the frame in which the button was pressed.
 
-    if (!enabled || event.type != SDL_EVENT_MOUSE_BUTTON_DOWN)
+    if (!enabled || !input.primaryPressed)
     {
         return false;
     }
 
     // Mouse position.
 
-    float mouseX = event.button.x;
-    float mouseY = event.button.y;
+    const float mouseX = input.mouseX;
+    const float mouseY = input.mouseY;
 
     // Check if the click happened inside
     // the button rectangle.
@@ -157,6 +164,7 @@ void Button::setPressed(bool pressed)
 
 void Button::setEnabled(bool enabled)
 {
+    // Disabled buttons cannot remain hovered or pressed.
     this->enabled = enabled;
 
     if (!enabled)
@@ -168,5 +176,6 @@ void Button::setEnabled(bool enabled)
 
 void Button::setText(const std::string& text)
 {
+    // Store the label that will be drawn on the next frame.
     this->text = text;
 }

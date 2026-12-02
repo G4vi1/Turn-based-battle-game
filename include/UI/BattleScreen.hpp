@@ -3,7 +3,8 @@
 
 #include "Renderer.hpp"
 #include "Button.hpp"
-#include <SDL3/SDL.h>
+#include "InputState.hpp"
+#include <cstdint>
 #include <string>
 #include <vector>
 #include "HealthBar.hpp"
@@ -21,9 +22,9 @@ public:
     void draw();
 
     // Advances real-time states, including the Bullet Hell phase.
-    void update(float deltaTime);
+    void update(float deltaTime, const InputState& input);
 
-    void handleEvent(const SDL_Event& event);
+    void handleInput(const InputState& input);
 
     bool shouldClose() const;
 
@@ -68,7 +69,7 @@ private:
     };
 
     VisualEffect activeEffect = VisualEffect::NONE;
-    Uint64 effectEndsAt = 0;
+    std::uint64_t effectEndsAt = 0;
 
     HealthBar heroHealthBar;
     HealthBar heroManaBar;

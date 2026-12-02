@@ -2,6 +2,7 @@
 #define HEALTH_BAR_HPP
 
 #include "Renderer.hpp"
+#include "UiColor.hpp"
 
 class HealthBar
 {
@@ -14,7 +15,7 @@ public:
               float width,
               float height,
               int maxHealth,
-              SDL_Color color);
+              UiColor color);
 
     // Draws the health bar.
 
@@ -49,7 +50,7 @@ private:
 
     // Health bar color.
 
-    SDL_Color color;
+    UiColor color;
 };
 
 #endif

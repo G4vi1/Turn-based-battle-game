@@ -1,5 +1,6 @@
 #include "UI/Renderer.hpp"
 #include "UI/BattleScreen.hpp"
+#include "UI/InputState.hpp"
 #include "GameData/Characters.hpp"
 #include "Battle.hpp"
 
@@ -47,6 +48,8 @@ int main()
 
     while (running)
     {
+        InputState input;
+
         const Uint64 currentFrameTime = SDL_GetTicks();
         const float deltaTime =
             static_cast<float>(currentFrameTime - previousFrameTime) / 1000.0f;
@@ -61,15 +64,41 @@ int main()
                 running = false;
             }
 
-            battleScreen.handleEvent(event);
-
-            if (battleScreen.shouldClose())
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+                event.button.button == SDL_BUTTON_LEFT)
             {
-                running = false;
+                input.primaryPressed = true;
+            }
+
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
+                event.button.button == SDL_BUTTON_LEFT)
+            {
+                input.primaryReleased = true;
             }
         }
 
-        battleScreen.update(deltaTime);
+        const auto mouseButtons = SDL_GetMouseState(&input.mouseX, &input.mouseY);
+        input.primaryDown = (mouseButtons & SDL_BUTTON_LMASK) != 0;
+
+        const bool* keyboardState = SDL_GetKeyboardState(nullptr);
+        input.moveUp = keyboardState[SDL_SCANCODE_W] || keyboardState[SDL_SCANCODE_UP];
+        input.moveDown = keyboardState[SDL_SCANCODE_S] || keyboardState[SDL_SCANCODE_DOWN];
+        input.moveLeft = keyboardState[SDL_SCANCODE_A] || keyboardState[SDL_SCANCODE_LEFT];
+        input.moveRight = keyboardState[SDL_SCANCODE_D] || keyboardState[SDL_SCANCODE_RIGHT];
+
+        battleScreen.handleInput(input);
+
+        if (battleScreen.shouldClose())
+        {
+            running = false;
+        }
+
+        if (!running)
+        {
+            break;
+        }
+
+        battleScreen.update(deltaTime, input);
 
         // Draws the entire battle screen.
 

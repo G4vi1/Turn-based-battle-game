@@ -70,11 +70,11 @@ bool Renderer::initialize()
         return false;
     }
 
-// Load the font.
+    // Load the font.
 
     font = TTF_OpenFont(
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    32
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        32
     );
 
     // Check if the font was loaded successfully.
@@ -137,10 +137,10 @@ void Renderer::present()
 // Sets the drawing color.
 
 void Renderer::setDrawColor(
-    Uint8 r,
-    Uint8 g,
-    Uint8 b,
-    Uint8 a
+    std::uint8_t r,
+    std::uint8_t g,
+    std::uint8_t b,
+    std::uint8_t a
 )
 // Sets the drawing color for the renderer.
 {
@@ -291,7 +291,7 @@ void Renderer::drawText(
     };
 
     /*
-        Segue um exemplo...
+        Destination rectangle example:
 
         (x, y)
   ┌─────────────────────┐
@@ -300,9 +300,7 @@ void Renderer::drawText(
        width: surface->w
     */
 
-    /*
-         // Copies the text texture to the renderer.
-    */
+    // Copies the text texture to the renderer.
     SDL_RenderTexture(
         renderer, // Renderer that will draw the texture.
         texture,  // Texture containing the rendered text.

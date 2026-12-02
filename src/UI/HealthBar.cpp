@@ -1,5 +1,12 @@
 #include "UI/HealthBar.hpp"
 
+/*
+    HealthBar draws a value as a colored portion of a rectangular bar.
+
+    Although the class is named HealthBar, it is also used for mana because
+    it only needs a current value, a maximum value, and a color.
+*/
+
 // Constructor.
 //
 // Stores the position, dimensions,
@@ -10,7 +17,7 @@ HealthBar::HealthBar(float x,
                      float width,
                      float height,
                      int maxHealth,
-                     SDL_Color color)
+                     UiColor color)
     : x(x),
       y(y),
       width(width),
@@ -118,5 +125,6 @@ double HealthBar::getHealth() const
 
 double HealthBar::getMaxHealth() const
 {
+    // Return the value represented by a completely filled bar.
     return maxHealth;
 }

@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <cstdint>
 
 /*
     Renderer draws the game's visual elements on the screen. It encapsulates
@@ -32,10 +33,10 @@ public:
     // Sets the drawing color.
 
     void setDrawColor(
-        Uint8 r,
-        Uint8 g,
-        Uint8 b,
-        Uint8 a
+        std::uint8_t r,
+        std::uint8_t g,
+        std::uint8_t b,
+        std::uint8_t a
     );
 
     // Draws a filled rectangle.

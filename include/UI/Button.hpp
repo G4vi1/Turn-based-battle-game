@@ -2,6 +2,7 @@
 #define BUTTON_HPP
 
 #include "Renderer.hpp"
+#include "InputState.hpp"
 #include <string>
 
 class Button
@@ -20,7 +21,7 @@ public:
 
     void draw(Renderer& renderer);
 
-    bool isClicked(const SDL_Event& event);
+    bool isClicked(const InputState& input) const;
 
     bool isHovered(float mouseX, float mouseY) const;
 
