@@ -1,6 +1,10 @@
 # Turn Based Battle Game
 
-[English](README.md) | **Português (Brasil)**
+🇺🇸 [English](README.md) | 🇧🇷 **Português (Brasil)**
+
+## 🎮 [JOGUE AGORA PELO NAVEGADOR](https://g4vi1.github.io/Turn-based-battle-game/)
+
+> Nenhuma instalação é necessária. Abra o link em um navegador moderno e jogue.
 
 RPG de batalha por turnos escrito em **C++17** com **raylib**, incluindo uma fase de **Bullet Hell** em tempo real. O mesmo código pode ser compilado como aplicação desktop ou para navegadores com **Emscripten**, **WebAssembly** e **WebGL**.
 
@@ -99,6 +103,8 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 
 ```text
 .
+├── .github/workflows/
+│   └── deploy-web.yml         # Compila e publica o jogo após cada push na main
 ├── CMakeLists.txt              # Targets desktop e Web
 ├── Dockerfile                 # Build desktop isolado
 ├── flake.nix                  # Ambiente de desenvolvimento
@@ -188,6 +194,20 @@ Abra [http://localhost:8000/game.html](http://localhost:8000/game.html). Para en
 
 Não abra `game.html` diretamente com `file://`: navegadores normalmente bloqueiam o WebAssembly nesse modo.
 
+## Executar a versão publicada com GitHub Pages
+
+A versão pública está disponível em:
+
+### [https://g4vi1.github.io/Turn-based-battle-game/](https://g4vi1.github.io/Turn-based-battle-game/)
+
+A publicação é automática e segue este fluxo simples:
+
+```text
+push na main → GitHub Actions compila o WebAssembly → GitHub Pages publica
+```
+
+O processo está definido em `.github/workflows/deploy-web.yml`. Cada push bem-sucedido na `main` substitui a versão pública anterior, sem upload manual.
+
 ### Como o build Web funciona
 
 1. `emcmake` configura o CMake com o toolchain do Emscripten.
@@ -261,7 +281,6 @@ Clique dentro do jogo para dar foco ao canvas.
 - Carregar uma fonte própria.
 - Criar sprites e animações.
 - Adaptar o layout interno a diferentes proporções de tela.
-- Automatizar a publicação da versão Web.
 - Testar regras de batalha independentemente da renderização.
 
 ## Licença

@@ -1,6 +1,10 @@
 # Turn Based Battle Game
 
-**English** | [Português (Brasil)](README.pt-BR.md)
+🇺🇸 **English** | 🇧🇷 [Português (Brasil)](README.pt-BR.md)
+
+## 🎮 [PLAY THE GAME ONLINE](https://g4vi1.github.io/Turn-based-battle-game/)
+
+> No installation required. Open the link in a modern browser and play.
 
 A turn-based RPG written in **C++17** with **raylib**, including real-time **Bullet Hell** phases. The same game code can be built as a desktop application or for browsers with **Emscripten**, **WebAssembly**, and **WebGL**.
 
@@ -99,6 +103,8 @@ On desktop, a `while` loop runs this sequence. On the Web, `emscripten_set_main_
 
 ```text
 .
+├── .github/workflows/
+│   └── deploy-web.yml         # Builds and publishes the game on every main push
 ├── CMakeLists.txt              # Desktop and Web targets
 ├── Dockerfile                 # Isolated desktop build
 ├── flake.nix                  # Development environment
@@ -188,6 +194,20 @@ Open [http://localhost:8000/game.html](http://localhost:8000/game.html). To stop
 
 Do not open `game.html` directly through `file://`: browsers commonly block WebAssembly loading in that context.
 
+## Run the published version with GitHub Pages
+
+The public version is available at:
+
+### [https://g4vi1.github.io/Turn-based-battle-game/](https://g4vi1.github.io/Turn-based-battle-game/)
+
+The deployment is automatic and follows this short flow:
+
+```text
+push to main → GitHub Actions builds WebAssembly → GitHub Pages publishes it
+```
+
+The workflow is defined in `.github/workflows/deploy-web.yml`. A successful push to `main` replaces the previous public version; no manual upload is required.
+
 ### How the Web build works
 
 1. `emcmake` configures CMake with the Emscripten toolchain.
@@ -261,7 +281,6 @@ Click inside the game to give the canvas focus.
 - Load a custom font.
 - Create character sprites and animations.
 - Adapt the internal layout to different aspect ratios.
-- Automate deployment of the Web build.
 - Test battle rules independently from rendering.
 
 ## License
