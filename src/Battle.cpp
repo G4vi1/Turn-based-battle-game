@@ -343,6 +343,7 @@ bool Battle::startEnemyBulletHell(string& message)
     BulletPattern& selectedPattern = patterns[patternChoice(generator)];
     bulletHellArena.startPattern(selectedPattern);
     bulletHellInProgress = bulletHellArena.isPatternActive();
+    bulletHellDamageApplied = 0;
     activeBulletPatternName = selectedPattern.getName();
 
     if (!bulletHellInProgress)
@@ -366,6 +367,15 @@ void Battle::updateBulletHell(float deltaTime)
     if (bulletHellInProgress)
     {
         bulletHellArena.update(deltaTime);
+
+        const int accumulatedDamage = bulletHellArena.getDamageTaken();
+        const int newDamage = accumulatedDamage - bulletHellDamageApplied;
+
+        if (newDamage > 0)
+        {
+            hero.takeDamage(newDamage);
+            bulletHellDamageApplied = accumulatedDamage;
+        }
     }
 }
 
@@ -426,10 +436,10 @@ bool Battle::resolveBulletHell(string& message)
     }
 
     const int damageTaken = bulletHellArena.getDamageTaken();
-    hero.takeDamage(damageTaken);
     hero.resetDefense();
     bulletHellArena.reset();
     bulletHellInProgress = false;
+    bulletHellDamageApplied = 0;
 
     message = hero.getName() + " took " + to_string(damageTaken) +
               " damage from " + activeBulletPatternName + ".";
@@ -453,6 +463,7 @@ void Battle::reset()
     enemy.reset();
     bulletHellArena.reset();
     bulletHellInProgress = false;
+    bulletHellDamageApplied = 0;
     activeBulletPatternName.clear();
 }
 

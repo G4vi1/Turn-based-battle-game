@@ -11,6 +11,14 @@ struct InputState
     bool primaryPressed = false;
     bool primaryReleased = false;
     bool primaryDown = false;
+    bool mouseMoved = false;
+
+    bool confirmPressed = false;
+    bool cancelPressed = false;
+    bool menuUpPressed = false;
+    bool menuDownPressed = false;
+    bool menuLeftPressed = false;
+    bool menuRightPressed = false;
 
     bool moveUp = false;
     bool moveDown = false;

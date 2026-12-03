@@ -104,6 +104,7 @@ private:
     };
 
     BattleScreenState state = BattleScreenState::ACTIONS;
+    std::size_t menuSelection = 0;
 
     bool closeRequested = false;
 };

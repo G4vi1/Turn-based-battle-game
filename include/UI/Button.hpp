@@ -33,6 +33,8 @@ public:
 
     void setEnabled(bool enabled);
 
+    bool isEnabled() const;
+
     // Sets the button text.
 
     void setText(const std::string& text);

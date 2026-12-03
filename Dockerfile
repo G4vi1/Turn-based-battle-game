@@ -1,55 +1,27 @@
-# Use Ubuntu 26.04 as the base image.
-
 FROM ubuntu:26.04
 
-# Update the package list.
-#
-# This makes sure that apt knows about the latest
-# available packages before we try to install them.
+ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update
-
-# Install the tools required to build the project.
-#
-# build-essential -> C/C++ compiler and basic build tools
-# cmake          -> Project configuration and build system
-# libsdl3-dev     -> SDL3 development libraries and headers
-
-RUN apt-get install -y \
+# Install the compiler, build tools, and Linux libraries required by raylib.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    ca-certificates \
     cmake \
-    libsdl3-dev \
-    libsdl3-ttf-dev
-
-# Set the working directory inside the container.
-#
-# All commands executed after this point will use /app
-# as their current directory.
+    ninja-build \
+    pkg-config \
+    libgl1-mesa-dev \
+    libx11-dev \
+    libxrandr-dev \
+    libxinerama-dev \
+    libxcursor-dev \
+    libxi-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy the project files from the host machine
-# into the /app directory inside the container.
-
 COPY . .
 
-# Create the CMake build directory.
-#
-# This configures the project using the CMakeLists.txt
-# copied into the container.
-
-RUN cmake -S . -B build
-
-# Compile the project.
-#
-# This is equivalent to running:
-#
-# cmake --build build
-#
-# on the host machine.
-
-RUN cmake --build build
-
-# Run the game when the container starts.
+RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build build
 
 CMD ["./build/game"]

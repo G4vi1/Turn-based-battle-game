@@ -94,11 +94,9 @@ void BattleScreen::draw(){
         drawActionSlots();
     }
     else if (state == BattleScreenState::SKILLS){
-        updateSkillButtons();
         drawBottom();
     }
     else if (state == BattleScreenState::ITEMS){
-        updateItemButtons();
         drawBottom();
     }
     else if (state == BattleScreenState::BULLET_HELL)
@@ -156,20 +154,21 @@ void BattleScreen::update(float deltaTime, const InputState& input)
         battle.moveBulletHellSoulRight(deltaTime);
     }
 
+    const double healthBeforeUpdate = hero.getHealth();
     battle.updateBulletHell(deltaTime);
+
+    if (hero.getHealth() < healthBeforeUpdate)
+    {
+        startEffect(static_cast<int>(VisualEffect::HERO_HIT));
+    }
 
     if (!battle.isBulletHellReadyToResolve())
     {
         return;
     }
 
-    const double heroHealthBefore = hero.getHealth();
     battle.resolveBulletHell(battleMessage);
     addBattleLog(battleMessage);
-
-    startEffect(hero.getHealth() < heroHealthBefore
-                    ? static_cast<int>(VisualEffect::HERO_HIT)
-                    : static_cast<int>(VisualEffect::NONE));
 
     if (battle.hasEnded())
     {
@@ -334,46 +333,115 @@ void BattleScreen::drawEnemyPanel()
 
 void BattleScreen::handleInput(const InputState& input)
 {
-    // Hover uses the current mouse position and is refreshed every frame.
     const float mouseX = input.mouseX;
     const float mouseY = input.mouseY;
+    const bool previousSelection = input.menuLeftPressed || input.menuUpPressed;
+    const bool nextSelection = input.menuRightPressed || input.menuDownPressed;
 
     if (state == BattleScreenState::ACTIONS)
     {
-        skillButton.setHovered(
-            skillButton.isHovered(mouseX, mouseY)
-        );
+        if (input.mouseMoved)
+        {
+            if (skillButton.isHovered(mouseX, mouseY)) menuSelection = 0;
+            if (itemButton.isHovered(mouseX, mouseY)) menuSelection = 1;
+            if (defendButton.isHovered(mouseX, mouseY)) menuSelection = 2;
+        }
 
-        itemButton.setHovered(
-            itemButton.isHovered(mouseX, mouseY)
-        );
+        if (previousSelection) menuSelection = (menuSelection + 2) % 3;
+        if (nextSelection) menuSelection = (menuSelection + 1) % 3;
 
-        defendButton.setHovered(
-            defendButton.isHovered(mouseX, mouseY)
-        );
+        skillButton.setHovered(menuSelection == 0);
+        itemButton.setHovered(menuSelection == 1);
+        defendButton.setHovered(menuSelection == 2);
+
+        if (input.confirmPressed)
+        {
+            if (menuSelection == 0)
+            {
+                updateSkillButtons();
+                state = BattleScreenState::SKILLS;
+                menuSelection = 0;
+            }
+            else if (menuSelection == 1 && itemButton.isEnabled())
+            {
+                updateItemButtons();
+                state = BattleScreenState::ITEMS;
+                menuSelection = 0;
+            }
+            else if (menuSelection == 2)
+            {
+                performHeroDefense();
+            }
+        }
     }
     else if (state == BattleScreenState::SKILLS || state == BattleScreenState::ITEMS)
     {
         vector<Button>& buttons = state == BattleScreenState::SKILLS
                                     ? skillButtons
                                     : itemButtons;
-        for (Button& button : buttons)
+        const size_t optionCount = buttons.size() + 1;
+
+        if (input.mouseMoved)
         {
-            button.setHovered(button.isHovered(mouseX, mouseY));
+            for (size_t index = 0; index < buttons.size(); ++index)
+            {
+                if (buttons[index].isHovered(mouseX, mouseY)) menuSelection = index;
+            }
+            if (backButton.isHovered(mouseX, mouseY)) menuSelection = buttons.size();
         }
 
-        backButton.setHovered(
-            backButton.isHovered(mouseX, mouseY)
-        );
+        if (previousSelection) menuSelection = (menuSelection + optionCount - 1) % optionCount;
+        if (nextSelection) menuSelection = (menuSelection + 1) % optionCount;
+
+        for (size_t index = 0; index < buttons.size(); ++index)
+        {
+            buttons[index].setHovered(menuSelection == index);
+        }
+        backButton.setHovered(menuSelection == buttons.size());
+
+        if (input.cancelPressed ||
+            (input.confirmPressed && menuSelection == buttons.size()))
+        {
+            state = BattleScreenState::ACTIONS;
+            menuSelection = 0;
+        }
+        else if (input.confirmPressed &&
+                 menuSelection < buttons.size() &&
+                 buttons[menuSelection].isEnabled())
+        {
+            if (state == BattleScreenState::SKILLS)
+            {
+                performHeroSkill(menuSelection);
+            }
+            else
+            {
+                performHeroItem(menuSelection);
+            }
+            menuSelection = 0;
+        }
     }
     else if (state == BattleScreenState::ENEMY_TURN)
     {
-        continueButton.setHovered(continueButton.isHovered(mouseX, mouseY));
+        continueButton.setHovered(true);
+        if (input.confirmPressed) performEnemyTurn();
     }
     else if (state == BattleScreenState::FINISHED)
     {
-        restartButton.setHovered(restartButton.isHovered(mouseX, mouseY));
-        exitButton.setHovered(exitButton.isHovered(mouseX, mouseY));
+        if (input.mouseMoved)
+        {
+            if (restartButton.isHovered(mouseX, mouseY)) menuSelection = 0;
+            if (exitButton.isHovered(mouseX, mouseY)) menuSelection = 1;
+        }
+
+        if (previousSelection || nextSelection) menuSelection = (menuSelection + 1) % 2;
+        restartButton.setHovered(menuSelection == 0);
+        exitButton.setHovered(menuSelection == 1);
+
+        if (input.confirmPressed)
+        {
+            if (menuSelection == 0) restartBattle();
+            else closeRequested = true;
+        }
     }
 
     if (input.primaryPressed)
@@ -384,13 +452,17 @@ void BattleScreen::handleInput(const InputState& input)
             if (skillButton.isClicked(input))
             {
                 skillButton.setPressed(true);
+                updateSkillButtons();
                 state = BattleScreenState::SKILLS;
+                menuSelection = 0;
             }
 
             if (itemButton.isClicked(input))
             {
                 itemButton.setPressed(true);
+                updateItemButtons();
                 state = BattleScreenState::ITEMS;
+                menuSelection = 0;
             }
 
             if (defendButton.isClicked(input))
@@ -414,6 +486,7 @@ void BattleScreen::handleInput(const InputState& input)
             if (backButton.isClicked(input)){
                 backButton.setPressed(true);
                 state = BattleScreenState::ACTIONS;
+                menuSelection = 0;
             }
         }
         else if (state == BattleScreenState::ITEMS)
@@ -432,6 +505,7 @@ void BattleScreen::handleInput(const InputState& input)
             {
                 backButton.setPressed(true);
                 state = BattleScreenState::ACTIONS;
+                menuSelection = 0;
             }
         }
         else if (state == BattleScreenState::ENEMY_TURN)
@@ -533,6 +607,7 @@ void BattleScreen::performHeroItem(size_t itemIndex)
     battleMessage = heroMessage;
     addBattleLog(battleMessage);
     startEffect(static_cast<int>(VisualEffect::HERO_ITEM));
+    updateItemButtons();
     state = BattleScreenState::ENEMY_TURN;
 }
 
@@ -626,6 +701,9 @@ void BattleScreen::restartBattle()
     battleLog.clear();
     addBattleLog("Battle restarted. Archangel's turn.");
     activeEffect = VisualEffect::NONE;
+    menuSelection = 0;
+    updateSkillButtons();
+    updateItemButtons();
     state = BattleScreenState::ACTIONS;
 }
 
@@ -740,9 +818,19 @@ void BattleScreen::drawBattleEffect()
         blue = 190;
     }
 
+    float effectX = 520.0f;
+    float effectY = 340.0f;
+
+    if (state == BattleScreenState::BULLET_HELL)
+    {
+        // Place hit feedback beside the arena so it does not cover gameplay.
+        effectX = BULLET_HELL_X + DEFAULT_BULLET_HELL_WIDTH + 20.0f;
+        effectY = BULLET_HELL_Y + (DEFAULT_BULLET_HELL_HEIGHT - 70.0f) / 2.0f;
+    }
+
     renderer.setDrawColor(red, green, blue, 255);
-    renderer.drawFilledRect(520, 340, 240, 70);
-    renderer.drawText(label, 570, 360, 24);
+    renderer.drawFilledRect(effectX, effectY, 240, 70);
+    renderer.drawText(label, effectX + 50.0f, effectY + 20.0f, 24);
 }
 
 void BattleScreen::drawBottom()
