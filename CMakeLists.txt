@@ -2,10 +2,19 @@ cmake_minimum_required(VERSION 3.22)
 
 project(TurnBasedBattleGame LANGUAGES C CXX)
 
+# Generate the compilation database used by editors and language servers.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 include(FetchContent)
 
 # Keep raylib fixed to a stable release so every environment uses the same API.
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+# raylib selects its WebGL backend when CMake is running through Emscripten.
+if(EMSCRIPTEN)
+    set(PLATFORM Web CACHE STRING "raylib target platform" FORCE)
+endif()
+
 FetchContent_Declare(
     raylib
     URL https://github.com/raysan5/raylib/archive/refs/tags/6.2.tar.gz
@@ -43,3 +52,17 @@ add_executable(game
 target_include_directories(game PRIVATE include)
 target_compile_features(game PRIVATE cxx_std_17)
 target_link_libraries(game PRIVATE raylib)
+
+if(EMSCRIPTEN)
+    # An HTML suffix asks Emscripten to create a launch page beside the
+    # JavaScript and WebAssembly files.
+    set_target_properties(game PROPERTIES SUFFIX ".html")
+
+    target_link_options(game PRIVATE
+        "SHELL:--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+        "-sUSE_GLFW=3"
+        "-sWASM=1"
+        "-sASYNCIFY"
+        "-sALLOW_MEMORY_GROWTH=1"
+    )
+endif()

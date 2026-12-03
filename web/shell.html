@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>Turn Based Battle Game</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #08090c;
+            color: #f5f5f5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at top, #272a31 0, #111318 36%, #08090c 72%);
+        }
+
+        .toolbar {
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 10px 20px;
+            border-bottom: 1px solid #343840;
+            background: rgba(12, 14, 18, 0.92);
+        }
+
+        .game-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 650;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .fullscreen-button {
+            min-height: 38px;
+            padding: 0 18px;
+            border: 1px solid #737985;
+            border-radius: 6px;
+            color: #fff;
+            background: #30343c;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .fullscreen-button:hover,
+        .fullscreen-button:focus-visible {
+            background: #454b56;
+            border-color: #fff;
+            outline: none;
+        }
+
+        main {
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        #game-container {
+            position: relative;
+            width: min(1280px, calc(100vw - 48px), calc((100vh - 112px) * 16 / 9));
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border: 1px solid #3b3f48;
+            border-radius: 8px;
+            background: #191919;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+        }
+
+        canvas.emscripten {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #191919;
+            outline: none;
+        }
+
+        #loading-status {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            color: #c9ccd3;
+            background: #191919;
+            text-align: center;
+            transition: opacity 180ms ease;
+            pointer-events: none;
+        }
+
+        #loading-status.hidden {
+            opacity: 0;
+        }
+
+        #game-container:fullscreen {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 0;
+            background: #000;
+            box-shadow: none;
+        }
+
+        #game-container:fullscreen canvas.emscripten {
+            width: min(100vw, calc(100vh * 16 / 9));
+            height: min(100vh, calc(100vw * 9 / 16));
+        }
+
+        #game-container:fullscreen #loading-status {
+            background: #000;
+        }
+
+        @media (max-width: 680px) {
+            .toolbar {
+                min-height: 56px;
+                gap: 12px;
+            }
+
+            .game-title {
+                font-size: 0.78rem;
+            }
+
+            .fullscreen-button {
+                min-height: 34px;
+                padding: 0 12px;
+                font-size: 0.82rem;
+            }
+
+            main {
+                padding: 12px;
+            }
+
+            #game-container {
+                width: min(calc(100vw - 24px), calc((100vh - 80px) * 16 / 9));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="toolbar">
+        <h1 class="game-title">Turn Based Battle Game</h1>
+        <button id="fullscreen-button" class="fullscreen-button" type="button">
+            Tela cheia
+        </button>
+    </header>
+
+    <main>
+        <section id="game-container" aria-label="Área do jogo">
+            <canvas
+                id="canvas"
+                class="emscripten"
+                width="1280"
+                height="720"
+                tabindex="0"
+                oncontextmenu="event.preventDefault()"
+            ></canvas>
+            <div id="loading-status" role="status">Carregando o jogo…</div>
+        </section>
+    </main>
+
+    <script>
+        const gameContainer = document.getElementById("game-container");
+        const fullscreenButton = document.getElementById("fullscreen-button");
+        const loadingStatus = document.getElementById("loading-status");
+        const canvas = document.getElementById("canvas");
+
+        fullscreenButton.addEventListener("click", async () => {
+            try {
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                } else {
+                    await gameContainer.requestFullscreen();
+                }
+            } catch (error) {
+                console.error("Could not change fullscreen mode:", error);
+            }
+
+            canvas.focus();
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+            fullscreenButton.textContent = document.fullscreenElement
+                ? "Sair da tela cheia"
+                : "Tela cheia";
+        });
+
+        canvas.addEventListener("click", () => canvas.focus());
+
+        var Module = {
+            canvas,
+            print: (...messages) => console.log(...messages),
+            printErr: (...messages) => console.error(...messages),
+            setStatus(message) {
+                if (!message) {
+                    loadingStatus.classList.add("hidden");
+                    return;
+                }
+
+                loadingStatus.textContent = message;
+            },
+            postRun: [() => {
+                loadingStatus.classList.add("hidden");
+                canvas.focus();
+            }]
+        };
+    </script>
+
+    {{{ SCRIPT }}}
+</body>
+</html>
