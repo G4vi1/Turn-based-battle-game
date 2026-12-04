@@ -64,7 +64,7 @@ void Arena::update(float deltaTime)
 
     if (activePattern != nullptr)
     {
-        activePattern->update(deltaTime, bullets, width, height);
+        activePattern->update(deltaTime, bullets, width, height, soul);
     }
 
     for (Bullet& bullet : bullets)
@@ -112,6 +112,11 @@ void Arena::reset()
 bool Arena::isPatternActive() const
 {
     return activePattern != nullptr;
+}
+
+float Arena::getWarningTimeRemaining() const
+{
+    return activePattern ? activePattern->getWarningTimeRemaining() : 0.0f;
 }
 
 int Arena::getDamageTaken() const

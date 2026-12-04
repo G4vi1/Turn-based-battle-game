@@ -26,6 +26,7 @@ class Arena
 
         // Reports whether a pattern or its remaining bullets are still active.
         bool isPatternActive() const;
+        float getWarningTimeRemaining() const;
 
         // Returns the total damage accumulated during the current pattern.
         int getDamageTaken() const;

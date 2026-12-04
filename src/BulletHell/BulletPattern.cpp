@@ -3,6 +3,11 @@
 #include <cmath>
 #include <random>
 
+namespace
+{
+constexpr float SPIRAL_WARNING_DURATION = 3.0f;
+}
+
 BulletPattern::BulletPattern(const std::string& name,
                              BulletPatternType type,
                              float duration, // The total time the pattern will be active.
@@ -41,6 +46,9 @@ void BulletPattern::start()
     // The pattern is active if the duration and spawn interval are both positive.
     active = duration > 0.0f && spawnInterval > 0.0f &&
              arenaWidth >= bulletSize && arenaHeight >= bulletSize;
+    warningTimeRemaining = active && type == BulletPatternType::Spiral
+        ? SPIRAL_WARNING_DURATION
+        : 0.0f;
     spawnFromLeft = true;
     spiralAngle = 0.0f;
     mazeOffset = 0;
@@ -51,12 +59,22 @@ void BulletPattern::start()
 void BulletPattern::update(float deltaTime,
                            std::vector<Bullet>& bullets, // The collection of bullets to add new bullets to.
                            float arenaWidth,
-                           float arenaHeight)
+                           float arenaHeight,
+                           const Soul& soul)
 {
 
     // Stop when the pattern cannot create a valid bullet inside the arena.
     if (!active || deltaTime <= 0.0f ||
         arenaWidth < bulletSize || arenaHeight < bulletSize)
+    {
+        return;
+    }
+
+    // Only the part of this frame after the warning counts toward the attack.
+    const float warningTime = std::min(deltaTime, warningTimeRemaining);
+    warningTimeRemaining -= warningTime;
+    deltaTime -= warningTime;
+    if (deltaTime <= 0.0f)
     {
         return;
     }
@@ -158,20 +176,23 @@ void BulletPattern::update(float deltaTime,
         }
         else if (type == BulletPatternType::DiagonalCross)
         {
-            const float diagonalSpeed = bulletSpeed * 0.7f;
+            // Aim each volley at the Soul's current position.
+            const float targetX = soul.getX() + soul.getSize() / 2.0f;
+            const float targetY = soul.getY() + soul.getSize() / 2.0f;
+            const float startY = -bulletSize;
+            const float offsetY = targetY - (startY + bulletSize / 2.0f);
 
-            bullets.emplace_back(-bulletSize,
-                                 -bulletSize,
-                                 diagonalSpeed,
-                                 diagonalSpeed,
-                                 bulletSize,
-                                 bulletDamage);
-            bullets.emplace_back(arenaWidth,
-                                 -bulletSize,
-                                 -diagonalSpeed,
-                                 diagonalSpeed,
-                                 bulletSize,
-                                 bulletDamage);
+            for (const float startX : {-bulletSize, arenaWidth})
+            {
+                const float offsetX = targetX - (startX + bulletSize / 2.0f);
+                const float speedScale = bulletSpeed / std::hypot(offsetX, offsetY);
+                bullets.emplace_back(startX,
+                                     startY,
+                                     offsetX * speedScale,
+                                     offsetY * speedScale,
+                                     bulletSize,
+                                     bulletDamage);
+            }
         }
         else if (type == BulletPatternType::Homing)
         {
@@ -234,6 +255,11 @@ void BulletPattern::update(float deltaTime,
 bool BulletPattern::isFinished() const
 {
     return !active;
+}
+
+float BulletPattern::getWarningTimeRemaining() const
+{
+    return warningTimeRemaining;
 }
 
 const std::string& BulletPattern::getName() const

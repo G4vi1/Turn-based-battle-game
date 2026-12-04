@@ -685,6 +685,24 @@ void BattleScreen::drawBulletHell()
         arena.getWidth(),
         arena.getHeight());
 
+    const float warningTime = arena.getWarningTimeRemaining();
+    if (warningTime > 0.0f)
+    {
+        const float bandWidth = arena.getWidth() / 3.0f;
+        const float bandX = arenaX + bandWidth;
+        const bool bright = static_cast<int>(warningTime * 4.0f) % 2 == 1;
+
+        renderer.setDrawColor(245, 136, 35, bright ? 110 : 35);
+        renderer.drawFilledRect(bandX, arenaY, bandWidth, arena.getHeight());
+        renderer.setDrawColor(255, 179, 65, bright ? 255 : 95);
+        renderer.drawRect(bandX, arenaY, bandWidth, arena.getHeight());
+        if (bright)
+        {
+            renderer.drawText("!", bandX + bandWidth / 2.0f - 4.0f,
+                              arenaY + (arena.getHeight() - 28.0f) / 2.0f, 28);
+        }
+    }
+
     const Soul& soul = arena.getSoul();
     if (soul.canTakeDamage())
     {

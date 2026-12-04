@@ -39,9 +39,11 @@ public:
     void update(float deltaTime,
                 std::vector<Bullet>& bullets,
                 float arenaWidth,
-                float arenaHeight);
+                float arenaHeight,
+                const Soul& soul);
 
     bool isFinished() const;
+    float getWarningTimeRemaining() const;
     const std::string& getName() const;
     float getDuration() const;
     float getArenaWidth() const;
@@ -59,6 +61,7 @@ private:
     float arenaHeight;
     float elapsedTime;
     float timeSinceLastSpawn;
+    float warningTimeRemaining = 0.0f;
     bool active;
     bool spawnFromLeft;
     float spiralAngle;
