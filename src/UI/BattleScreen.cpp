@@ -27,6 +27,7 @@ constexpr float ACTION_BUTTON_Y = 582.0f;
 constexpr float SKILL_BUTTON_Y = 550.0f;
 constexpr float SKILL_BUTTON_HEIGHT = 50.0f;
 constexpr std::uint64_t EFFECT_DURATION_MS = 700;
+constexpr std::uint64_t GAME_OVER_DURATION_MS = 1500;
 constexpr float BULLET_HELL_X = 440.0f;
 constexpr float BULLET_HELL_Y = 245.0f;
 constexpr float DEFAULT_BULLET_HELL_WIDTH = 400.0f;
@@ -123,11 +124,30 @@ void BattleScreen::draw(){
     drawBattleLog();
     drawBattleEffect();
 
+    if (state == BattleScreenState::FINISHED && exitPointerHovered)
+    {
+        renderer.setDrawColor(20, 20, 24, 255);
+        renderer.drawFilledRect(932, 526, 248, 48);
+        renderer.setDrawColor(210, 210, 210, 255);
+        renderer.drawRect(932, 526, 248, 48);
+#ifdef __EMSCRIPTEN__
+        renderer.drawText("Choosing Exit will close the game.", 943, 542, 14);
+#else
+        renderer.drawText("Choosing Exit will close this window.", 943, 542, 14);
+#endif
+    }
+
     renderer.present();
 }
 
 void BattleScreen::update(float deltaTime, const InputState& input)
 {
+    if (state == BattleScreenState::GAME_OVER && currentTimeMilliseconds() >= effectEndsAt)
+    {
+        state = BattleScreenState::FINISHED;
+        menuSelection = 0;
+    }
+
     // Real-time movement is only processed during the Bullet Hell phase.
     if (state != BattleScreenState::BULLET_HELL)
     {
@@ -170,11 +190,11 @@ void BattleScreen::update(float deltaTime, const InputState& input)
     battle.resolveBulletHell(battleMessage);
     addBattleLog(battleMessage);
 
-    if (battle.hasEnded())
+    if (!hero.isAlive())
     {
-        state = BattleScreenState::FINISHED;
-        battleMessage += enemy.isAlive() ? "  Victory!" : "  Defeat!";
-        addBattleLog(enemy.isAlive() ? "Defeat!" : "Victory!");
+        state = BattleScreenState::GAME_OVER;
+        startEffect(static_cast<int>(VisualEffect::GAME_OVER));
+        addBattleLog("Defeat!");
     }
     else
     {
@@ -335,6 +355,7 @@ void BattleScreen::handleInput(const InputState& input)
 {
     const float mouseX = input.mouseX;
     const float mouseY = input.mouseY;
+    exitPointerHovered = exitButton.isHovered(mouseX, mouseY);
     const bool previousSelection = input.menuLeftPressed || input.menuUpPressed;
     const bool nextSelection = input.menuRightPressed || input.menuDownPressed;
 
@@ -629,11 +650,11 @@ void BattleScreen::performEnemyTurn()
                     ? static_cast<int>(VisualEffect::HERO_HIT)
                     : static_cast<int>(VisualEffect::ENEMY_DEFEND));
 
-    if (battle.hasEnded())
+    if (!hero.isAlive())
     {
-        state = BattleScreenState::FINISHED;
-        battleMessage += enemy.isAlive() ? "  Victory!" : "  Defeat!";
-        addBattleLog(enemy.isAlive() ? "Defeat!" : "Victory!");
+        state = BattleScreenState::GAME_OVER;
+        startEffect(static_cast<int>(VisualEffect::GAME_OVER));
+        addBattleLog("Defeat!");
     }
     else
     {
@@ -761,7 +782,7 @@ void BattleScreen::drawTurnIndicator()
     {
         turnText = "LEVIATHAN'S ATTACK";
     }
-    else if (state == BattleScreenState::FINISHED)
+    else if (state == BattleScreenState::GAME_OVER || state == BattleScreenState::FINISHED)
     {
         turnText = enemy.isAlive() ? "DEFEAT" : "VICTORY";
     }
@@ -773,7 +794,8 @@ void BattleScreen::startEffect(int effect)
 {
     // Store the effect and the timestamp at which it should disappear.
     activeEffect = static_cast<VisualEffect>(effect);
-    effectEndsAt = currentTimeMilliseconds() + EFFECT_DURATION_MS;
+    effectEndsAt = currentTimeMilliseconds() +
+        (activeEffect == VisualEffect::GAME_OVER ? GAME_OVER_DURATION_MS : EFFECT_DURATION_MS);
 }
 
 void BattleScreen::drawBattleEffect()
@@ -795,7 +817,11 @@ void BattleScreen::drawBattleEffect()
     std::uint8_t green = 60;
     std::uint8_t blue = 60;
 
-    if (activeEffect == VisualEffect::HERO_HEAL)
+    if (activeEffect == VisualEffect::GAME_OVER)
+    {
+        label = "GAME OVER";
+    }
+    else if (activeEffect == VisualEffect::HERO_HEAL)
     {
         label = "HEALING!";
         red = 50;

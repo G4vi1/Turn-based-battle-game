@@ -364,7 +364,7 @@ bool Battle::startEnemyBulletHell(string& message)
 
 void Battle::updateBulletHell(float deltaTime)
 {
-    if (bulletHellInProgress)
+    if (bulletHellInProgress && !isBulletHellReadyToResolve())
     {
         bulletHellArena.update(deltaTime);
 
@@ -418,7 +418,7 @@ bool Battle::isBulletHellActive() const
 
 bool Battle::isBulletHellReadyToResolve() const
 {
-    return bulletHellInProgress && !bulletHellArena.isPatternActive();
+    return bulletHellInProgress && (!hero.isAlive() || !bulletHellArena.isPatternActive());
 }
 
 bool Battle::resolveBulletHell(string& message)

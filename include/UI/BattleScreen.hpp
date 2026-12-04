@@ -61,6 +61,7 @@ private:
     {
         NONE,
         HERO_HIT,
+        GAME_OVER,
         ENEMY_HIT,
         HERO_HEAL,
         HERO_ITEM,
@@ -100,12 +101,14 @@ private:
         ITEMS,
         ENEMY_TURN,
         BULLET_HELL,
+        GAME_OVER,
         FINISHED
     };
 
     BattleScreenState state = BattleScreenState::ACTIONS;
     std::size_t menuSelection = 0;
 
+    bool exitPointerHovered = false;
     bool closeRequested = false;
 };
 

@@ -107,6 +107,7 @@ void runWebFrame()
     {
         emscripten_cancel_main_loop();
         webApplication.reset();
+        EM_ASM({ Module.closeGame(); });
     }
 }
 #endif

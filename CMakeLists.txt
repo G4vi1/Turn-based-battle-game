@@ -56,7 +56,10 @@ target_link_libraries(game PRIVATE raylib)
 if(EMSCRIPTEN)
     # An HTML suffix asks Emscripten to create a launch page beside the
     # JavaScript and WebAssembly files.
-    set_target_properties(game PROPERTIES SUFFIX ".html")
+    set_target_properties(game PROPERTIES
+        SUFFIX ".html"
+        LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    )
 
     target_link_options(game PRIVATE
         "SHELL:--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"

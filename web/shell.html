@@ -113,6 +113,21 @@
             pointer-events: none;
         }
 
+        #game-container.closed canvas,
+        #game-container.closed #loading-status,
+        #fullscreen-button[hidden] {
+            display: none;
+        }
+
+        #game-container.closed {
+            display: grid;
+            place-items: center;
+        }
+
+        #closed-game {
+            text-align: center;
+        }
+
         #loading-status.hidden {
             opacity: 0;
         }
@@ -183,6 +198,10 @@
                 oncontextmenu="event.preventDefault()"
             ></canvas>
             <div id="loading-status" role="status">Carregando o jogo…</div>
+            <div id="closed-game" hidden>
+                <p role="status">Game closed.</p>
+                <button id="play-again" class="fullscreen-button" type="button">Play again</button>
+            </div>
         </section>
     </main>
 
@@ -214,7 +233,20 @@
 
         canvas.addEventListener("click", () => canvas.focus());
 
+        const playAgain = document.getElementById("play-again");
+        playAgain.addEventListener("click", () => window.location.reload());
+
         var Module = {
+            closeGame() {
+                gameContainer.classList.add("closed");
+                fullscreenButton.hidden = true;
+                document.getElementById("closed-game").hidden = false;
+                playAgain.focus();
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(console.error);
+                }
+                window.close();
+            },
             canvas,
             print: (...messages) => console.log(...messages),
             printErr: (...messages) => console.error(...messages),
