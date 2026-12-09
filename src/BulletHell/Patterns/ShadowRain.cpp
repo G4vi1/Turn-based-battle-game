@@ -7,7 +7,7 @@ namespace
 {
 constexpr float BULLET_SPEED = 140.0f;
 constexpr float BULLET_SIZE = 14.0f;
-constexpr int BULLET_DAMAGE = 5;
+constexpr int BULLET_DAMAGE = 3;
 }
 
 ShadowRain::ShadowRain()

@@ -7,7 +7,7 @@ namespace
 {
 constexpr float BULLET_SPEED = 190.0f;
 constexpr float BULLET_SIZE = 12.0f;
-constexpr int BULLET_DAMAGE = 4;
+constexpr int BULLET_DAMAGE = 3;
 }
 
 DarkDownpour::DarkDownpour()

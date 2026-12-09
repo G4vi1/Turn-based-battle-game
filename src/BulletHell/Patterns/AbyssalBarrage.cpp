@@ -7,7 +7,7 @@ namespace
 {
 constexpr float BULLET_SPEED = 180.0f;
 constexpr float BULLET_SIZE = 16.0f;
-constexpr int BULLET_DAMAGE = 6;
+constexpr int BULLET_DAMAGE = 4;
 }
 
 AbyssalBarrage::AbyssalBarrage()

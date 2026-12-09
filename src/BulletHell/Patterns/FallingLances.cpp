@@ -7,7 +7,7 @@ namespace
 {
 constexpr float BULLET_SPEED = 240.0f;
 constexpr float BULLET_SIZE = 12.0f;
-constexpr int BULLET_DAMAGE = 8;
+constexpr int BULLET_DAMAGE = 7;
 }
 
 FallingLances::FallingLances()

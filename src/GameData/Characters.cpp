@@ -8,7 +8,7 @@ Character createHero()
 {
     Character hero(
         "Archangel",
-        100.0,
+        160.0,
         0.8,
         12,
         60
@@ -32,7 +32,7 @@ Character createHero()
         "Healing Blessing",
         SkillType::Healing,
         20,
-        15
+        25
     );
 
     Skill fourthSkill(
@@ -47,9 +47,9 @@ Character createHero()
     hero.addSkill(healingBlessing);
     hero.addSkill(fourthSkill);
 
-    hero.addItem(Item("Potion", 30.0, 0), 2);
+    hero.addItem(Item("Potion", 40.0, 0), 2);
     hero.addItem(Item("Mana Potion", 0.0, 25), 2);
-    hero.addItem(Item("Elixir", 20.0, 15), 1);
+    hero.addItem(Item("Elixir", 30.0, 15), 1);
 
     return hero;
 }
@@ -58,7 +58,7 @@ Character createEnemy()
 {
     Character enemy(
         "Leviathan",
-        100.0,
+        180.0,
         0.4,
         15,
         70

@@ -8,7 +8,7 @@ namespace
 {
 constexpr float BULLET_SPEED = 120.0f;
 constexpr float BULLET_SIZE = 20.0f;
-constexpr int BULLET_DAMAGE = 7;
+constexpr int BULLET_DAMAGE = 5;
 constexpr int GAP_WIDTH = 3;
 }
 

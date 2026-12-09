@@ -7,7 +7,7 @@ namespace
 {
 constexpr float BULLET_SPEED = 155.0f;
 constexpr float BULLET_SIZE = 13.0f;
-constexpr int BULLET_DAMAGE = 5;
+constexpr int BULLET_DAMAGE = 4;
 }
 
 TwinEclipse::TwinEclipse()
