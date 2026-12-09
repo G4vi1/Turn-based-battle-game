@@ -336,11 +336,22 @@ bool Battle::startEnemyBulletHell(string& message)
         return false;
     }
 
-    static random_device randomDevice;
-    static mt19937 generator(randomDevice());
-    uniform_int_distribution<size_t> patternChoice(0, patterns.size() - 1);
+    size_t selectedPatternIndex;
 
-    BulletPattern& selectedPattern = patterns[patternChoice(generator)];
+    if (nextScriptedPatternIndex < patterns.size())
+    {
+        selectedPatternIndex = nextScriptedPatternIndex;
+        ++nextScriptedPatternIndex;
+    }
+    else
+    {
+        static random_device randomDevice;
+        static mt19937 generator(randomDevice());
+        uniform_int_distribution<size_t> patternChoice(0, patterns.size() - 1);
+        selectedPatternIndex = patternChoice(generator);
+    }
+
+    BulletPattern& selectedPattern = patterns[selectedPatternIndex];
     bulletHellArena.startPattern(selectedPattern);
     bulletHellInProgress = bulletHellArena.isPatternActive();
     bulletHellDamageApplied = 0;
@@ -465,6 +476,7 @@ void Battle::reset()
     bulletHellInProgress = false;
     bulletHellDamageApplied = 0;
     activeBulletPatternName.clear();
+    nextScriptedPatternIndex = 0;
 }
 
 Character& Battle::getHero()

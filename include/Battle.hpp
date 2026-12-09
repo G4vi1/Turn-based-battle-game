@@ -58,6 +58,7 @@ private:
     bool bulletHellInProgress;
     int bulletHellDamageApplied = 0;
     std::string activeBulletPatternName;
+    std::size_t nextScriptedPatternIndex = 0;
 
     // Stores the available actions for the battle.
 
