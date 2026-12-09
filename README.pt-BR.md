@@ -151,20 +151,17 @@ Para a Web, também é necessário instalar e ativar o SDK do Emscripten. O Nix 
 
 ## Executar no desktop
 
-Dentro de `nix develop`:
+O comando recomendado entra no ambiente Nix, configura, compila e abre o jogo
+automaticamente:
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/game
+./scripts/run-desktop.sh
 ```
 
-Sem Ninja, omita `-G Ninja` e use o gerador padrão disponível:
+Para apenas compilar, sem abrir o jogo:
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/game
+./scripts/run-desktop.sh --build-only
 ```
 
 ## Executar no navegador

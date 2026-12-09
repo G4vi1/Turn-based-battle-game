@@ -1,5 +1,9 @@
+// Executes the active pattern lifecycle and resolves projectile simulation.
 #include "BulletHell/Arena.hpp"
+#include "BulletHell/BulletEmitter.hpp"
+#include "BulletHell/PatternContext.hpp"
 #include <algorithm>
+#include <utility>
 
 Arena::Arena(float width, float height)
     : width(width),
@@ -7,9 +11,9 @@ Arena::Arena(float width, float height)
       defaultWidth(width),
       defaultHeight(height),
       soul(0.0f, 0.0f, 0.0f),
-      activePattern(nullptr),
       damageTaken(0),
-      hitInvincibilityDuration(0.5f)
+      hitInvincibilityDuration(0.5f),
+      random(std::random_device{}())
 {
 }
 
@@ -42,15 +46,18 @@ void Arena::moveSoulRight(float deltaTime)
     soul.keepInsideRoom(width, height);
 }
 
-void Arena::startPattern(BulletPattern& pattern)
+void Arena::startPattern(std::unique_ptr<AttackPattern> pattern)
 {
     bullets.clear();
     damageTaken = 0;
-    width = pattern.getArenaWidth();
-    height = pattern.getArenaHeight();
+    width = pattern->getMetadata().arenaWidth;
+    height = pattern->getMetadata().arenaHeight;
     soul.keepInsideRoom(width, height);
-    activePattern = &pattern;
-    activePattern->start();
+    activePattern = std::move(pattern);
+
+    BulletEmitter emitter(bullets);
+    PatternContext context{emitter, soul, width, height, random};
+    activePattern->start(context);
 
     if (activePattern->isFinished())
     {
@@ -64,7 +71,9 @@ void Arena::update(float deltaTime)
 
     if (activePattern != nullptr)
     {
-        activePattern->update(deltaTime, bullets, width, height, soul);
+        BulletEmitter emitter(bullets);
+        PatternContext context{emitter, soul, width, height, random};
+        activePattern->update(context, deltaTime);
     }
 
     for (Bullet& bullet : bullets)
@@ -95,13 +104,18 @@ void Arena::update(float deltaTime)
     if (activePattern != nullptr && activePattern->isFinished())
     {
         bullets.clear();
-        activePattern = nullptr;
+        activePattern->reset();
+        activePattern.reset();
     }
 }
 
 void Arena::reset()
 {
-    activePattern = nullptr;
+    if (activePattern != nullptr)
+    {
+        activePattern->reset();
+        activePattern.reset();
+    }
     bullets.clear();
     damageTaken = 0;
     width = defaultWidth;

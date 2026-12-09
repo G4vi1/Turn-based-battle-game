@@ -32,10 +32,25 @@ add_executable(game
     src/Inventory.cpp
     src/Game.cpp
 
+    # Bullet Hell runtime architecture and individual attack patterns.
     src/BulletHell/Arena.cpp
+    src/BulletHell/AttackDirector.cpp
+    src/BulletHell/AttackPattern.cpp
     src/BulletHell/Bullet.cpp
-    src/BulletHell/BulletPattern.cpp
+    src/BulletHell/BulletEmitter.cpp
+    src/BulletHell/PatternRegistry.cpp
     src/BulletHell/Soul.cpp
+
+    src/BulletHell/Patterns/ShadowRain.cpp
+    src/BulletHell/Patterns/DarkDownpour.cpp
+    src/BulletHell/Patterns/AbyssalBarrage.cpp
+    src/BulletHell/Patterns/TwinEclipse.cpp
+    src/BulletHell/Patterns/AbyssSpiral.cpp
+    src/BulletHell/Patterns/VoidGate.cpp
+    src/BulletHell/Patterns/FallingScythes.cpp
+    src/BulletHell/Patterns/AbyssHunter.cpp
+    src/BulletHell/Patterns/FallingLances.cpp
+    src/BulletHell/Patterns/DreadMaze.cpp
 
     src/GameData/Characters.cpp
 

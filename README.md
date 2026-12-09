@@ -151,20 +151,17 @@ The Web build also requires an installed and activated Emscripten SDK. Nix avoid
 
 ## Run the desktop build
 
-Inside `nix develop`:
+The recommended command handles the Nix environment, configuration, build, and
+launch automatically:
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/game
+./scripts/run-desktop.sh
 ```
 
-Without Ninja, omit `-G Ninja` and use the default generator available on your system:
+To compile without opening the game:
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/game
+./scripts/run-desktop.sh --build-only
 ```
 
 ## Run in a browser

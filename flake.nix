@@ -24,13 +24,25 @@
         in
         {
           default = pkgs.mkShell {
-            packages = with pkgs; [
+            nativeBuildInputs = with pkgs; [
               cmake
               ninja
               gcc
               emscripten
               python3
               pkg-config
+            ];
+
+            # Native Raylib/GLFW dependencies used by the desktop build.
+            buildInputs = with pkgs; [
+              alsa-lib
+              libGL
+              libx11
+              libxcursor
+              libxext
+              libxi
+              libxinerama
+              libxrandr
             ];
 
             shellHook = ''
@@ -43,4 +55,3 @@
       );
     };
 }
-

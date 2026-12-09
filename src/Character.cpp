@@ -1,3 +1,4 @@
+// Implements character state while keeping attack execution inside BulletHell.
 #include "Character.hpp"
 #include <iostream>
 
@@ -66,12 +67,7 @@ const vector<Skill>& Character::getSkills() const {
     return skills;
 }
 
-const vector<BulletPattern>& Character::getBulletPatterns() const
-{
-    return bulletPatterns;
-}
-
-vector<BulletPattern>& Character::getBulletPatterns()
+const vector<PatternId>& Character::getBulletPatterns() const
 {
     return bulletPatterns;
 }
@@ -158,7 +154,7 @@ void Character::addSkill(const Skill& skill) {
     skills.push_back(skill);
 }
 
-void Character::addBulletPattern(const BulletPattern& pattern)
+void Character::addBulletPattern(PatternId pattern)
 {
     bulletPatterns.push_back(pattern);
 }

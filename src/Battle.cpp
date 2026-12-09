@@ -1,6 +1,9 @@
+// Bridges battle turns to attack selection, creation, and Arena execution.
 #include "Battle.hpp"
+#include "BulletHell/PatternRegistry.hpp"
 #include <iostream>
 #include <random>
+#include <utility>
 #include <vector>
 #include "Actions/Actions.hpp"
 
@@ -13,6 +16,7 @@ Battle::Battle(Character& hero, Character& enemy)
     : hero(hero),
       enemy(enemy),
       bulletHellArena(400.0f, 250.0f),
+      attackDirector(enemy.getBulletPatterns()),
       bulletHellInProgress(false)
 {
     actions.push_back(new AttackAction());
@@ -328,38 +332,28 @@ bool Battle::startEnemyBulletHell(string& message)
         return false;
     }
 
-    vector<BulletPattern>& patterns = enemy.getBulletPatterns();
-
-    if (patterns.empty())
+    if (!attackDirector.hasPatterns())
     {
         message = enemy.getName() + " has no Bullet Hell patterns.";
         return false;
     }
 
-    size_t selectedPatternIndex;
-
-    if (nextScriptedPatternIndex < patterns.size())
+    std::unique_ptr<AttackPattern> selectedPattern =
+        PatternRegistry::create(attackDirector.next());
+    if (selectedPattern == nullptr)
     {
-        selectedPatternIndex = nextScriptedPatternIndex;
-        ++nextScriptedPatternIndex;
-    }
-    else
-    {
-        static random_device randomDevice;
-        static mt19937 generator(randomDevice());
-        uniform_int_distribution<size_t> patternChoice(0, patterns.size() - 1);
-        selectedPatternIndex = patternChoice(generator);
+        message = "The selected Bullet Hell pattern is not registered.";
+        return false;
     }
 
-    BulletPattern& selectedPattern = patterns[selectedPatternIndex];
-    bulletHellArena.startPattern(selectedPattern);
+    activeBulletPatternName = selectedPattern->getMetadata().name;
+    bulletHellArena.startPattern(std::move(selectedPattern));
     bulletHellInProgress = bulletHellArena.isPatternActive();
     bulletHellDamageApplied = 0;
-    activeBulletPatternName = selectedPattern.getName();
 
     if (!bulletHellInProgress)
     {
-        message = selectedPattern.getName() + " could not start.";
+        message = activeBulletPatternName + " could not start.";
         return false;
     }
 
@@ -476,7 +470,7 @@ void Battle::reset()
     bulletHellInProgress = false;
     bulletHellDamageApplied = 0;
     activeBulletPatternName.clear();
-    nextScriptedPatternIndex = 0;
+    attackDirector.reset();
 }
 
 Character& Battle::getHero()

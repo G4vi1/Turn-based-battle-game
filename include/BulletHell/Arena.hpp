@@ -1,8 +1,12 @@
+// Owns the active attack, Soul, projectiles, collisions, and phase result.
 #ifndef BULLET_HELL_ARENA_HPP
 #define BULLET_HELL_ARENA_HPP
 
-#include "BulletHell/BulletPattern.hpp"
+#include "BulletHell/AttackPattern.hpp"
+#include "BulletHell/Bullet.hpp"
 #include "BulletHell/Soul.hpp"
+#include <memory>
+#include <random>
 #include <vector>
 
 class Arena
@@ -15,8 +19,8 @@ class Arena
         void moveSoulLeft(float deltaTime);
         void moveSoulRight(float deltaTime);
 
-        // Begins an attack pattern. The pattern must remain alive while active.
-        void startPattern(BulletPattern& pattern);
+        // Begins an attack pattern and owns it until the phase finishes.
+        void startPattern(std::unique_ptr<AttackPattern> pattern);
 
         // Updates the current pattern and every active bullet.
         void update(float deltaTime);
@@ -42,10 +46,11 @@ class Arena
         float defaultWidth;
         float defaultHeight;
         Soul soul; // The Soul object representing the player
-        BulletPattern* activePattern;
+        std::unique_ptr<AttackPattern> activePattern;
         std::vector<Bullet> bullets;
         int damageTaken;
         float hitInvincibilityDuration;
+        std::mt19937 random;
 
 };
 

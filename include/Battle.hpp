@@ -1,8 +1,10 @@
+// Coordinates turn-based combat with the Bullet Hell attack director and arena.
 #ifndef BATTLE_HPP
 #define BATTLE_HPP
 
 #include "Character.hpp"
 #include "Actions/Action.hpp"
+#include "BulletHell/AttackDirector.hpp"
 #include "BulletHell/Arena.hpp"
 #include <string>
 #include <vector>
@@ -55,10 +57,10 @@ private:
     Character& hero;
     Character& enemy;
     Arena bulletHellArena;
+    AttackDirector attackDirector;
     bool bulletHellInProgress;
     int bulletHellDamageApplied = 0;
     std::string activeBulletPatternName;
-    std::size_t nextScriptedPatternIndex = 0;
 
     // Stores the available actions for the battle.
 

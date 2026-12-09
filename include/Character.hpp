@@ -1,9 +1,10 @@
+// Stores character state and the ordered PatternIds available to that character.
 #ifndef CHARACTER_HPP
 #define CHARACTER_HPP
 
 #include "Skill.hpp"
 #include "Inventory.hpp"
-#include "BulletHell/BulletPattern.hpp"
+#include "BulletHell/AttackPattern.hpp"
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -27,7 +28,7 @@ private:
     bool isDefending;
 
     vector<Skill> skills;
-    vector<BulletPattern> bulletPatterns;
+    vector<PatternId> bulletPatterns;
     Inventory inventory;
 
 public:
@@ -57,8 +58,7 @@ public:
     double getMaxMana() const;
 
     const vector<Skill>& getSkills() const;
-    const vector<BulletPattern>& getBulletPatterns() const;
-    vector<BulletPattern>& getBulletPatterns();
+    const vector<PatternId>& getBulletPatterns() const;
 
     // Mutators
 
@@ -75,7 +75,7 @@ public:
     void attack(Character& target, const Skill& skill);
 
     void addSkill(const Skill& skill);
-    void addBulletPattern(const BulletPattern& pattern);
+    void addBulletPattern(PatternId pattern);
 
     void setHealth(double health);
     // Inventory operations are kept on Character so the Battle class and UI
