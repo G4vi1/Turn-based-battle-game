@@ -25,13 +25,14 @@ void Inventory::addItem(const Item& item, int quantity)
 
             // Increase the quantity of the existing slot.
             slot.quantity += quantity;
+            slot.initialQuantity += quantity;
             return;
         }
     }
 
     // If the item is not found, create a new slot for it.
 
-    slots.push_back({item, quantity});
+    slots.push_back({item, quantity, quantity});
 }
 
 /* Returns a constant reference to the vector of inventory slots,
@@ -66,4 +67,12 @@ bool Inventory::consume(std::size_t index)
 
     --slots[index].quantity;
     return true;
+}
+
+void Inventory::reset()
+{
+    for (InventorySlot& slot : slots)
+    {
+        slot.quantity = slot.initialQuantity;
+    }
 }

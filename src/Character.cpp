@@ -121,6 +121,7 @@ void Character::reset()
     health = maxHealth;
     mana = maxMana;
     isDefending = false;
+    inventory.reset();
 }
 
 // Restores mana without exceeding the character's maximum mana.

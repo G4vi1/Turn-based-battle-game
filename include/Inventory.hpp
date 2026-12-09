@@ -13,6 +13,7 @@ struct InventorySlot
 {
     Item item;
     int quantity;
+    int initialQuantity;
 };
 
 
@@ -43,6 +44,9 @@ public:
     applied the item's effect.
     A failed consume never makes quantity negative.*/
     bool consume(std::size_t index);
+
+    /* Restores every slot to the quantity it had when the items were added. */
+    void reset();
 
 private:
 
