@@ -1,6 +1,7 @@
 // Bridges battle turns to attack selection, creation, and Arena execution.
 #include "Battle.hpp"
 #include "BulletHell/PatternRegistry.hpp"
+#include "Audio/AudioEventQueue.hpp"
 #include <iostream>
 #include <random>
 #include <utility>
@@ -12,12 +13,13 @@ using namespace std;
 // Constructor
 // Initializes the battle by defining the two combatants.
 
-Battle::Battle(Character& hero, Character& enemy)
+Battle::Battle(Character& hero, Character& enemy, AudioEventQueue* audioEvents)
     : hero(hero),
       enemy(enemy),
-      bulletHellArena(400.0f, 250.0f),
+      bulletHellArena(400.0f, 250.0f, audioEvents),
       attackDirector(enemy.getBulletPatterns()),
-      bulletHellInProgress(false)
+      bulletHellInProgress(false),
+      audioEvents(audioEvents)
 {
     actions.push_back(new AttackAction());
     actions.push_back(new DefendAction());
@@ -244,6 +246,7 @@ bool Battle::heroUseSkill(size_t skillIndex, string& message)
         message = hero.getName() + " used " + selectedSkill.getName() +
                   " and recovered " +
                   to_string(static_cast<int>(selectedSkill.getAttackValue())) + " HP.";
+        if (audioEvents != nullptr) audioEvents->emit(AudioEvent::Heal);
     }
     else
     {
@@ -252,6 +255,7 @@ bool Battle::heroUseSkill(size_t skillIndex, string& message)
         message = hero.getName() + " used " + selectedSkill.getName() +
                   "! " + enemy.getName() + " has " +
                   to_string(static_cast<int>(enemy.getHealth())) + " HP.";
+        if (audioEvents != nullptr) audioEvents->emit(AudioEvent::SkillUsed);
     }
     return true;
 }
@@ -274,6 +278,7 @@ bool Battle::heroUseItem(size_t itemIndex, string& message)
     }
 
     message = hero.getName() + " used " + item.getName() + "!";
+    if (audioEvents != nullptr) audioEvents->emit(AudioEvent::ItemUsed);
     return true;
 }
 
@@ -281,6 +286,7 @@ void Battle::heroDefend(string& message)
 {
     hero.defend();
     message = hero.getName() + " is now defending!";
+    if (audioEvents != nullptr) audioEvents->emit(AudioEvent::Defend);
 }
 
 void Battle::enemyTurn(string& message)
@@ -367,6 +373,7 @@ bool Battle::startEnemyBulletHell(string& message)
         220.0f);
 
     message = enemy.getName() + " used " + activeBulletPatternName + "!";
+    if (audioEvents != nullptr) audioEvents->emit(AudioEvent::BulletHellStarted);
     return true;
 }
 
@@ -383,6 +390,7 @@ void Battle::updateBulletHell(float deltaTime)
         {
             hero.takeDamage(newDamage);
             bulletHellDamageApplied = accumulatedDamage;
+            if (audioEvents != nullptr) audioEvents->emit(AudioEvent::HeroDamaged);
         }
     }
 }
@@ -419,9 +427,9 @@ void Battle::moveBulletHellSoulRight(float deltaTime)
     }
 }
 
-void Battle::shootBulletHellSoul()
+bool Battle::shootBulletHellSoul()
 {
-    if (bulletHellInProgress) bulletHellArena.shoot();
+    return bulletHellInProgress && bulletHellArena.shoot();
 }
 
 bool Battle::isBulletHellActive() const
@@ -461,6 +469,7 @@ bool Battle::resolveBulletHell(string& message)
     if (justUnlockedShooter)
     {
         message += " The Soul awakened! It can now shoot with Z.";
+        if (audioEvents != nullptr) audioEvents->emit(AudioEvent::SoulAwakened);
     }
     activeBulletPatternName.clear();
     return true;

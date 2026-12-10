@@ -1,4 +1,5 @@
 #include "UI/BattleScreen.hpp"
+#include "Audio/AudioEventQueue.hpp"
 #include <chrono>
 #include <iostream>
 #include <string>
@@ -44,12 +45,14 @@ std::uint64_t currentTimeMilliseconds()
 
 BattleScreen::BattleScreen(
     Renderer& renderer,
-    Battle& battle
+    Battle& battle,
+    AudioEventQueue* audioEvents
 )
     : renderer(renderer),
       battle(battle),
       hero(battle.getHero()),
       enemy(battle.getEnemy()),
+      audioEvents(audioEvents),
 
 
       // Main actions
@@ -151,8 +154,20 @@ void BattleScreen::update(float deltaTime, const InputState& input)
     // Real-time movement is only processed during the Bullet Hell phase.
     if (state != BattleScreenState::BULLET_HELL)
     {
+        lastMovementDirection = 0;
         return;
     }
+
+    const int movementDirection =
+        (input.moveUp ? 1 : 0) |
+        (input.moveDown ? 2 : 0) |
+        (input.moveLeft ? 4 : 0) |
+        (input.moveRight ? 8 : 0);
+    if (movementDirection != 0 && movementDirection != lastMovementDirection)
+    {
+        emitAudio(AudioEvent::SoulDirectionChanged);
+    }
+    lastMovementDirection = movementDirection;
 
     if (input.moveUp)
     {
@@ -200,6 +215,7 @@ void BattleScreen::update(float deltaTime, const InputState& input)
         state = BattleScreenState::GAME_OVER;
         startEffect(static_cast<int>(VisualEffect::GAME_OVER));
         addBattleLog("Defeat!");
+        emitAudio(AudioEvent::GameOver);
     }
     else
     {
@@ -358,6 +374,8 @@ void BattleScreen::drawEnemyPanel()
 
 void BattleScreen::handleInput(const InputState& input)
 {
+    const std::size_t selectionBeforeInput = menuSelection;
+    const BattleScreenState stateBeforeInput = state;
     const float mouseX = input.mouseX;
     const float mouseY = input.mouseY;
     exitPointerHovered = exitButton.isHovered(mouseX, mouseY);
@@ -428,6 +446,7 @@ void BattleScreen::handleInput(const InputState& input)
         if (input.cancelPressed ||
             (input.confirmPressed && menuSelection == buttons.size()))
         {
+            emitAudio(AudioEvent::Cancel);
             state = BattleScreenState::ACTIONS;
             menuSelection = 0;
         }
@@ -511,6 +530,7 @@ void BattleScreen::handleInput(const InputState& input)
 
             if (backButton.isClicked(input)){
                 backButton.setPressed(true);
+                emitAudio(AudioEvent::Cancel);
                 state = BattleScreenState::ACTIONS;
                 menuSelection = 0;
             }
@@ -530,6 +550,7 @@ void BattleScreen::handleInput(const InputState& input)
             if (backButton.isClicked(input))
             {
                 backButton.setPressed(true);
+                emitAudio(AudioEvent::Cancel);
                 state = BattleScreenState::ACTIONS;
                 menuSelection = 0;
             }
@@ -576,6 +597,24 @@ void BattleScreen::handleInput(const InputState& input)
         restartButton.setPressed(false);
         exitButton.setPressed(false);
     }
+
+    const bool returnedToActions =
+        (stateBeforeInput == BattleScreenState::SKILLS ||
+         stateBeforeInput == BattleScreenState::ITEMS) &&
+        state == BattleScreenState::ACTIONS;
+    if (menuSelection != selectionBeforeInput && state == stateBeforeInput)
+    {
+        emitAudio(AudioEvent::MenuMove);
+    }
+    if (input.confirmPressed && stateBeforeInput != BattleScreenState::BULLET_HELL &&
+        !returnedToActions)
+    {
+        emitAudio(AudioEvent::Confirm);
+    }
+    if (input.primaryPressed && state != stateBeforeInput && !returnedToActions)
+    {
+        emitAudio(AudioEvent::Confirm);
+    }
 }
 
 void BattleScreen::performHeroSkill(size_t skillIndex)
@@ -601,8 +640,9 @@ void BattleScreen::performHeroSkill(size_t skillIndex)
     if (battle.hasEnded())
     {
         state = BattleScreenState::FINISHED;
-        battleMessage += enemy.isAlive() ? "  Victory!" : "  Defeat!";
+        battleMessage += enemy.isAlive() ? "  Defeat!" : "  Victory!";
         addBattleLog(enemy.isAlive() ? "Defeat!" : "Victory!");
+        emitAudio(enemy.isAlive() ? AudioEvent::GameOver : AudioEvent::Victory);
     }
     else
     {
@@ -660,6 +700,7 @@ void BattleScreen::performEnemyTurn()
         state = BattleScreenState::GAME_OVER;
         startEffect(static_cast<int>(VisualEffect::GAME_OVER));
         addBattleLog("Defeat!");
+        emitAudio(AudioEvent::GameOver);
     }
     else
     {
@@ -777,6 +818,12 @@ void BattleScreen::restartBattle()
     updateSkillButtons();
     updateItemButtons();
     state = BattleScreenState::ACTIONS;
+    emitAudio(AudioEvent::Restart);
+}
+
+void BattleScreen::emitAudio(AudioEvent event)
+{
+    if (audioEvents != nullptr) audioEvents->emit(event);
 }
 
 bool BattleScreen::shouldClose() const

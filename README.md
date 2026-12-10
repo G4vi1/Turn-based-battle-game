@@ -17,6 +17,7 @@ The project started as an object-oriented programming exercise and evolved into 
 - Basic enemy behavior.
 - Bullet Hell phases with several projectile patterns.
 - Live damage and health-bar updates during Bullet Hell.
+- Sound effects for the interface, combat, Bullet Hell, and battle results.
 - Full mouse and keyboard controls.
 - Windowing, rendering, input, and timing through raylib.
 - Linux desktop and WebAssembly builds.
@@ -44,6 +45,7 @@ In the Web version, click the game once if the browser is not sending keyboard i
 | --- | --- |
 | C++17 | Game rules and application code |
 | raylib 6.2 | Windowing, 2D rendering, keyboard, mouse, and timing |
+| raylib audio | Sound-effect loading and playback |
 | CMake | Build configuration and raylib dependency setup |
 | FetchContent | Downloads the pinned raylib release |
 | Ninja | Runs compilation inside the Nix environment |
@@ -99,6 +101,7 @@ On desktop, a `while` loop runs this sequence. On the Web, `emscripten_set_main_
 ### Main responsibilities
 
 - **`Renderer`** wraps raylib drawing calls.
+- **`AudioManager`** wraps raylib's audio device and `Sound` objects. **`AudioEventQueue`** decouples events produced by the battle, arena, and UI from playback at the end of each frame.
 - **`InputState`** separates instant events, such as confirming, from continuous states, such as holding a direction.
 - **`BattleScreen`** manages the `ACTIONS`, `SKILLS`, `ITEMS`, `ENEMY_TURN`, `BULLET_HELL`, and `FINISHED` states.
 - **`Battle`** bridges turn-based combat and the Bullet Hell runtime: it starts the phase, applies newly accumulated damage to the hero, and resolves its end.
@@ -167,17 +170,20 @@ This separation keeps selection, construction, timing, emission, and simulation 
 ├── flake.lock                 # Exact environment versions
 ├── include/
 │   ├── Actions/               # Action interface and concrete actions
+│   ├── Audio/                 # Events, queue, and sound-effect manager
 │   ├── BulletHell/            # Runtime, selection, factory, context, and contracts
 │   │   └── Patterns/          # Concrete attack declarations
 │   ├── GameData/              # Characters and initial game content
 │   └── UI/                    # Renderer, screen, buttons, bars, and input
 ├── src/
+│   ├── Audio/                 # Audio-event consumption and playback
 │   └── BulletHell/
 │       └── Patterns/          # Wave implementations for each attack
 ├── scripts/
 │   ├── build-web.sh           # Generates HTML, JavaScript, and WebAssembly
 │   └── serve-web.sh           # Local server on port 8000
 ├── web/shell.html             # Custom Web page
+├── resources/audio/           # CC0 effects and license records
 └── docs/                      # Migration report and historical notes
 ```
 

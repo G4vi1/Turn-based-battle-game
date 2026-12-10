@@ -2,10 +2,11 @@
 #include "BulletHell/Arena.hpp"
 #include "BulletHell/BulletEmitter.hpp"
 #include "BulletHell/PatternContext.hpp"
+#include "Audio/AudioEventQueue.hpp"
 #include <algorithm>
 #include <utility>
 
-Arena::Arena(float width, float height)
+Arena::Arena(float width, float height, AudioEventQueue* audioEvents)
     : width(width),
       height(height),
       defaultWidth(width),
@@ -13,7 +14,8 @@ Arena::Arena(float width, float height)
       soul(0.0f, 0.0f, 0.0f),
       damageTaken(0),
       hitInvincibilityDuration(0.5f),
-      random(std::random_device{}())
+      random(std::random_device{}()),
+      audioEvents(audioEvents)
 {
 }
 
@@ -76,11 +78,11 @@ void Arena::setSoulMode(SoulMode mode)
     soul.setMode(mode);
 }
 
-void Arena::shoot()
+bool Arena::shoot()
 {
     if (!soul.canShoot() || shotCooldownRemaining > 0.0f || activePattern == nullptr)
     {
-        return;
+        return false;
     }
 
     soulProjectiles.emplace_back(
@@ -88,6 +90,8 @@ void Arena::shoot()
         soul.getY() - 6.0f,
         -360.0f);
     shotCooldownRemaining = 0.18f;
+    if (audioEvents != nullptr) audioEvents->emit(AudioEvent::SoulShoot);
+    return true;
 }
 
 void Arena::update(float deltaTime)
@@ -136,6 +140,10 @@ void Arena::update(float deltaTime)
             {
                 bullet.deactivate();
                 projectile.deactivate();
+                if (audioEvents != nullptr)
+                {
+                    audioEvents->emit(AudioEvent::ProjectileDestroyed);
+                }
                 break;
             }
         }

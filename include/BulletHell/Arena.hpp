@@ -11,10 +11,12 @@
 #include <random>
 #include <vector>
 
+class AudioEventQueue;
+
 class Arena
 {
     public:
-        Arena(float width, float height);
+        Arena(float width, float height, AudioEventQueue* audioEvents = nullptr);
         void placeSoul(float startX, float startY, float speed);
         void moveSoulUp(float deltaTime);
         void moveSoulDown(float deltaTime);
@@ -24,7 +26,7 @@ class Arena
         // Begins an attack pattern and owns it until the phase finishes.
         void startPattern(std::unique_ptr<AttackPattern> pattern);
         void setSoulMode(SoulMode mode);
-        void shoot();
+        bool shoot();
 
         // Updates the current pattern and every active bullet.
         void update(float deltaTime);
@@ -61,6 +63,7 @@ class Arena
         float shotCooldownRemaining = 0.0f;
         float targetSpawnTimer = 0.0f;
         std::mt19937 random;
+        AudioEventQueue* audioEvents;
 
 };
 

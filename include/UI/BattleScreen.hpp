@@ -9,6 +9,9 @@
 #include <vector>
 #include "HealthBar.hpp"
 #include "Battle.hpp"
+#include "Audio/AudioEvent.hpp"
+
+class AudioEventQueue;
 
 class BattleScreen
 {
@@ -16,7 +19,8 @@ public:
 
     BattleScreen(
         Renderer& renderer,
-        Battle& battle
+        Battle& battle,
+        AudioEventQueue* audioEvents = nullptr
     );
 
     void draw();
@@ -48,12 +52,14 @@ private:
     void restartBattle();
     void addBattleLog(const std::string& message);
     void startEffect(int effect);
+    void emitAudio(AudioEvent event);
 
     Renderer& renderer;
 
     Battle& battle;
     Character& hero;
     Character& enemy;
+    AudioEventQueue* audioEvents;
     std::string battleMessage;
     std::vector<std::string> battleLog;
 
@@ -110,6 +116,7 @@ private:
 
     bool exitPointerHovered = false;
     bool closeRequested = false;
+    int lastMovementDirection = 0;
 };
 
 #endif

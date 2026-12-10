@@ -17,6 +17,7 @@ O projeto começou como um estudo de orientação a objetos e evoluiu para explo
 - Comportamento básico do inimigo.
 - Fases Bullet Hell com diferentes padrões de projéteis.
 - Dano e barras de vida atualizados durante o Bullet Hell.
+- Efeitos sonoros para interface, combate, Bullet Hell e resultado da batalha.
 - Controle completo por mouse ou teclado.
 - Renderização, janela, entrada e temporização fornecidas pela raylib.
 - Builds desktop Linux e WebAssembly.
@@ -44,6 +45,7 @@ Na versão Web, clique uma vez sobre o jogo se o navegador ainda não estiver en
 | --- | --- |
 | C++17 | Regras do jogo e aplicação |
 | raylib 6.2 | Janela, desenho 2D, teclado, mouse e tempo |
+| raylib audio | Carregamento e reprodução dos efeitos sonoros |
 | CMake | Configuração dos builds e obtenção da raylib |
 | FetchContent | Baixa a versão fixada da raylib |
 | Ninja | Executa a compilação no ambiente Nix |
@@ -99,6 +101,7 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 ### Responsabilidades principais
 
 - **`Renderer`** encapsula as chamadas de desenho da raylib.
+- **`AudioManager`** encapsula o dispositivo e os `Sound` da raylib. **`AudioEventQueue`** desacopla os eventos produzidos por batalha, arena e interface da reprodução no fim de cada quadro.
 - **`InputState`** separa eventos instantâneos, como confirmar, de estados contínuos, como manter uma direção pressionada.
 - **`BattleScreen`** controla os estados `ACTIONS`, `SKILLS`, `ITEMS`, `ENEMY_TURN`, `BULLET_HELL` e `FINISHED`.
 - **`Battle`** é a ponte entre o combate por turnos e o runtime do Bullet Hell: inicia a fase, aplica o dano acumulado ao herói e resolve seu término.
@@ -167,17 +170,20 @@ Essa separação mantém seleção, construção, temporização, emissão e sim
 ├── flake.lock                 # Versões exatas do ambiente
 ├── include/
 │   ├── Actions/               # Interface Action e ações concretas
+│   ├── Audio/                 # Eventos, fila e gerenciador de efeitos sonoros
 │   ├── BulletHell/            # Runtime, seleção, factory, contexto e contratos
 │   │   └── Patterns/          # Declarações dos ataques concretos
 │   ├── GameData/              # Personagens e conteúdo inicial
 │   └── UI/                    # Renderer, tela, botões, barras e entrada
 ├── src/
+│   ├── Audio/                 # Reprodução e consumo dos eventos de áudio
 │   └── BulletHell/
 │       └── Patterns/          # Implementações das ondas de cada ataque
 ├── scripts/
 │   ├── build-web.sh           # Gera HTML, JavaScript e WebAssembly
 │   └── serve-web.sh           # Servidor local na porta 8000
 ├── web/shell.html             # Página personalizada da versão Web
+├── resources/audio/           # Efeitos CC0 e registro das licenças
 └── docs/                      # Histórico e relatório da migração
 ```
 

@@ -32,6 +32,9 @@ add_executable(game
     src/Inventory.cpp
     src/Game.cpp
 
+    src/Audio/AudioEventQueue.cpp
+    src/Audio/AudioManager.cpp
+
     # Bullet Hell runtime architecture and individual attack patterns.
     src/BulletHell/Arena.cpp
     src/BulletHell/AttackDirector.cpp
@@ -84,5 +87,6 @@ if(EMSCRIPTEN)
         "-sWASM=1"
         "-sASYNCIFY"
         "-sALLOW_MEMORY_GROWTH=1"
+        "SHELL:--preload-file ${CMAKE_CURRENT_SOURCE_DIR}/resources@/resources"
     )
 endif()

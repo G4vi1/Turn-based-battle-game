@@ -3,6 +3,8 @@
 #include "UI/InputState.hpp"
 #include "GameData/Characters.hpp"
 #include "Battle.hpp"
+#include "Audio/AudioEventQueue.hpp"
+#include "Audio/AudioManager.hpp"
 
 #include <raylib.h>
 
@@ -62,14 +64,16 @@ public:
     GameApplication()
         : hero(createHero()),
           enemy(createEnemy()),
-          battle(hero, enemy),
-          battleScreen(renderer, battle)
+          battle(hero, enemy, &audioEvents),
+          battleScreen(renderer, battle, &audioEvents)
     {
     }
 
     bool initialize()
     {
-        return renderer.initialize();
+        if (!renderer.initialize()) return false;
+        audioManager.initialize();
+        return true;
     }
 
     bool runFrame()
@@ -82,17 +86,24 @@ public:
         const InputState input = readInput();
         battleScreen.handleInput(input);
         battleScreen.update(GetFrameTime(), input);
+        for (AudioEvent event : audioEvents.consume())
+        {
+            audioManager.play(event);
+        }
         battleScreen.draw();
         return true;
     }
 
     ~GameApplication()
     {
+        audioManager.shutdown();
         renderer.shutdown();
     }
 
 private:
     Renderer renderer;
+    AudioEventQueue audioEvents;
+    AudioManager audioManager;
     Character hero;
     Character enemy;
     Battle battle;

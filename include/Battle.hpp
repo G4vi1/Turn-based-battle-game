@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+class AudioEventQueue;
+
 using namespace std;
 
 class Battle {
@@ -17,7 +19,7 @@ public:
 
     // Constructor
 
-    Battle(Character& hero, Character& enemy);
+    Battle(Character& hero, Character& enemy, AudioEventQueue* audioEvents = nullptr);
 
     // Destructor
 
@@ -40,7 +42,7 @@ public:
     void moveBulletHellSoulDown(float deltaTime);
     void moveBulletHellSoulLeft(float deltaTime);
     void moveBulletHellSoulRight(float deltaTime);
-    void shootBulletHellSoul();
+    bool shootBulletHellSoul();
     bool isBulletHellActive() const;
     bool isBulletHellReadyToResolve() const;
     bool resolveBulletHell(std::string& message);
@@ -63,6 +65,7 @@ private:
     int bulletHellDamageApplied = 0;
     std::string activeBulletPatternName;
     int completedBulletHellPatterns = 0;
+    AudioEventQueue* audioEvents;
 
     // Stores the available actions for the battle.
 
