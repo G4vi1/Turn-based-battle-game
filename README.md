@@ -16,6 +16,8 @@ The project started as an object-oriented programming exercise and evolved into 
 - HP, MP, inventory, and mana validation.
 - Basic enemy behavior.
 - Bullet Hell phases with several projectile patterns.
+- Soul progression: a defensive square for the first four attacks and an offensive triangle afterward.
+- Shots that destroy light-purple projectiles and are blocked by indestructible dark-purple obstacles.
 - Live damage and health-bar updates during Bullet Hell.
 - Sound effects for the interface, combat, Bullet Hell, and battle results.
 - Full mouse and keyboard controls.
@@ -67,6 +69,11 @@ flowchart TD
     App --> Input[InputState]
     App --> Screen[BattleScreen]
     App --> Renderer[Renderer]
+    App --> Audio[AudioManager]
+    Screen --> AudioEvents[AudioEventQueue]
+    Battle --> AudioEvents
+    Arena --> AudioEvents
+    AudioEvents --> Audio
     Screen --> Battle[Battle]
     Battle --> Characters[Character]
     Characters --> Skills[Skill]
@@ -82,6 +89,7 @@ flowchart TD
     Emitter --> Bullets[Bullet]
     Arena --> Soul[Soul]
     Renderer --> Raylib[raylib]
+    Audio --> Raylib
     Input --> Raylib
     Raylib --> Desktop[Desktop / OpenGL]
     Raylib --> Web[Canvas / WebGL / WebAssembly]
@@ -94,7 +102,8 @@ flowchart TD
 1. Reads mouse and keyboard state from raylib and fills `InputState`.
 2. Sends single-frame events to `BattleScreen::handleInput`.
 3. Updates continuous states through `BattleScreen::update(deltaTime, input)`.
-4. Draws the frame through `BattleScreen::draw`.
+4. Consumes `AudioEventQueue` and plays effects through `AudioManager`.
+5. Draws the frame through `BattleScreen::draw`.
 
 On desktop, a `while` loop runs this sequence. On the Web, `emscripten_set_main_loop` hands the frame function to the browser animation loop. Both platforms therefore share the same rules without blocking the page.
 
@@ -113,8 +122,22 @@ On desktop, a `while` loop runs this sequence. On the Web, `emscripten_set_main_
 - **`BulletEmitter`** is the controlled projectile creation interface; patterns never own or directly manipulate the `std::vector<Bullet>`.
 - **`Arena`** owns the active pattern, `Soul`, enemy projectiles, Soul shots, and targets. It updates simulation, firing cadence, bounds, collisions, temporary invincibility, entity removal, and accumulated damage.
 - **`Soul`** handles movement, invincibility, and its current mode. It is a dodge-only square for the first four patterns, then becomes an offensive triangle that can shoot.
-- **`SoulProjectile`** represents player shots and destroys the patterns' light-purple projectiles. **`Target`** represents indestructible dark-purple obstacles that must be dodged. **`Bullet`** remains responsible for enemy projectiles.
+- **`SoulProjectile`** represents player shots and destroys the patterns' light-purple projectiles. When a shot collides with a dark-purple **`Target`**, the shot stops and the obstacle remains; these obstacles are indestructible and must be dodged. **`Bullet`** remains responsible for enemy projectiles.
 - **`web/shell.html`** defines the responsive canvas, loading state, and fullscreen presentation.
+
+### Soul progression and collisions
+
+The first four patterns are `ShadowRain`, `DarkDownpour`, `AbyssalBarrage`, and `TwinEclipse`. During them, the Soul is a movement-only square. After completing the fourth pattern, it awakens as a triangle and can shoot by holding `Z`.
+
+In offensive mode, the existing attacks' light-purple projectiles can be destroyed. The additional dark-purple squares cannot be damaged: they absorb the shot, play a blocked-shot effect, and continue through the arena. Firing cadence, collisions, and shot removal are controlled by `Arena` independently of frame rate.
+
+### Event-driven audio
+
+`BattleScreen`, `Battle`, and `Arena` emit `AudioEvent` values without calling raylib directly. At the end of each frame, `GameApplication` consumes `AudioEventQueue`; `AudioManager` then applies volume and minimum intervals and calls `PlaySound`. A shot produces sound only when its cooldown actually allows the projectile to be created, and collisions distinguish projectile destruction from a shot blocked by a dark obstacle.
+
+Effects cover navigation, confirmation, cancellation, shooting, projectile destruction, blocked shots, damage, Soul awakening, skills, healing, items, defense, Bullet Hell start, victory, game over, and restart. Soul movement is silent. Effects come from the CC0 **Kenney Interface Sounds** and **Kenney Sci-Fi Sounds** packs; provenance, selected files, and licenses are recorded in `resources/audio/LICENSES.md`.
+
+For Web builds, Emscripten preloads `resources/` into `game.data`. The browser may require the first click on the canvas before enabling its audio context.
 
 ### Bullet Hell phase flow
 
@@ -339,7 +362,7 @@ Click inside the game to give the canvas focus.
 
 ## Possible next steps
 
-- Add sound effects and music.
+- Add battle music with volume control separate from sound effects.
 - Load a custom font.
 - Create character sprites and animations.
 - Adapt the internal layout to different aspect ratios.

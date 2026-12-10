@@ -16,6 +16,8 @@ O projeto começou como um estudo de orientação a objetos e evoluiu para explo
 - HP, MP, inventário e validação de mana.
 - Comportamento básico do inimigo.
 - Fases Bullet Hell com diferentes padrões de projéteis.
+- Progressão da alma: quadrado defensivo nos quatro primeiros ataques e triângulo ofensivo nos seguintes.
+- Tiros que destroem projéteis roxo-claro e são bloqueados por obstáculos roxo-escuros indestrutíveis.
 - Dano e barras de vida atualizados durante o Bullet Hell.
 - Efeitos sonoros para interface, combate, Bullet Hell e resultado da batalha.
 - Controle completo por mouse ou teclado.
@@ -67,6 +69,11 @@ flowchart TD
     App --> Input[InputState]
     App --> Screen[BattleScreen]
     App --> Renderer[Renderer]
+    App --> Audio[AudioManager]
+    Screen --> AudioEvents[AudioEventQueue]
+    Battle --> AudioEvents
+    Arena --> AudioEvents
+    AudioEvents --> Audio
     Screen --> Battle[Battle]
     Battle --> Characters[Character]
     Characters --> Skills[Skill]
@@ -82,6 +89,7 @@ flowchart TD
     Emitter --> Bullets[Bullet]
     Arena --> Soul[Soul]
     Renderer --> Raylib[raylib]
+    Audio --> Raylib
     Input --> Raylib
     Raylib --> Desktop[Desktop / OpenGL]
     Raylib --> Web[Canvas / WebGL / WebAssembly]
@@ -94,7 +102,8 @@ flowchart TD
 1. Lê mouse e teclado da raylib e preenche `InputState`.
 2. Entrega eventos de um único quadro para `BattleScreen::handleInput`.
 3. Atualiza estados contínuos com `BattleScreen::update(deltaTime, input)`.
-4. Desenha com `BattleScreen::draw`.
+4. Consome a `AudioEventQueue` e reproduz os efeitos pelo `AudioManager`.
+5. Desenha com `BattleScreen::draw`.
 
 No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop` entrega a função ao loop de animação do navegador. Assim, as duas plataformas compartilham as mesmas regras sem bloquear a página.
 
@@ -113,8 +122,22 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 - **`BulletEmitter`** é a porta controlada para criar projéteis; os padrões não recebem nem administram diretamente o `std::vector<Bullet>`.
 - **`Arena`** possui o padrão ativo, a `Soul`, projéteis inimigos, tiros da alma e alvos. Ela atualiza simulação, cadência de tiro, limites, colisões, invencibilidade temporária, remoção de entidades e dano acumulado.
 - **`Soul`** trata movimento, invencibilidade e o modo atual. Nos quatro primeiros padrões ela é quadrada e apenas desvia; depois assume o modo triangular ofensivo e pode atirar.
-- **`SoulProjectile`** representa os tiros do jogador e destrói os projéteis roxo-claro dos padrões. **`Target`** representa os obstáculos roxo-escuros indestrutíveis, que só podem ser desviados. **`Bullet`** continua responsável pelos projéteis inimigos.
+- **`SoulProjectile`** representa os tiros do jogador e destrói os projéteis roxo-claro dos padrões. Ao colidir com um **`Target`** roxo-escuro, o tiro para e o obstáculo permanece; esses obstáculos são indestrutíveis e precisam ser desviados. **`Bullet`** continua responsável pelos projéteis inimigos.
 - **`web/shell.html`** define o canvas responsivo, carregamento e modo tela cheia da versão Web.
+
+### Progressão e colisões da alma
+
+Os quatro primeiros padrões são `ShadowRain`, `DarkDownpour`, `AbyssalBarrage` e `TwinEclipse`. Neles, a alma é um quadrado e só pode se mover. Ao concluir o quarto padrão, ela desperta como um triângulo e passa a disparar mantendo `Z` pressionado.
+
+No modo ofensivo, os projéteis roxo-claro dos ataques existentes podem ser destruídos. Os quadrados roxo-escuros adicionais não recebem dano: eles absorvem o tiro, emitem um efeito de bloqueio e continuam atravessando a arena. A cadência, as colisões e a remoção dos tiros são controladas pela `Arena`, independentemente da taxa de quadros.
+
+### Áudio orientado a eventos
+
+`BattleScreen`, `Battle` e `Arena` emitem valores de `AudioEvent` sem chamar a raylib diretamente. No fim do quadro, `GameApplication` consome a `AudioEventQueue`; então o `AudioManager` aplica volume e intervalo mínimo e chama `PlaySound`. O disparo só produz som quando o cooldown realmente permite criar o projétil, e as colisões distinguem destruição de projétil e bloqueio pelo obstáculo escuro.
+
+Há efeitos para navegação, confirmação, cancelamento, tiro, projétil destruído, tiro bloqueado, dano, despertar da alma, habilidade, cura, item, defesa, início do Bullet Hell, vitória, game over e restart. O movimento da alma não produz som. Os efeitos vêm dos pacotes CC0 **Kenney Interface Sounds** e **Kenney Sci-Fi Sounds**; origem, arquivos usados e licenças ficam em `resources/audio/LICENSES.md`.
+
+No build Web, `resources/` é pré-carregado pelo Emscripten e gera `game.data`. O navegador pode exigir o primeiro clique no canvas antes de liberar o contexto de áudio.
 
 ### Fluxo de uma fase Bullet Hell
 
@@ -339,7 +362,7 @@ Clique dentro do jogo para dar foco ao canvas.
 
 ## Próximos passos
 
-- Adicionar áudio e música.
+- Adicionar música de batalha com volume separado dos efeitos.
 - Carregar uma fonte própria.
 - Criar sprites e animações.
 - Adaptar o layout interno a diferentes proporções de tela.
