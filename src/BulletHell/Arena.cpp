@@ -134,6 +134,23 @@ void Arena::update(float deltaTime)
     for (SoulProjectile& projectile : soulProjectiles)
     {
         projectile.update(deltaTime);
+
+        // Dark obstacles absorb the shot but remain in the arena.
+        for (const Target& target : targets)
+        {
+            if (projectile.collidesWith(target))
+            {
+                projectile.deactivate();
+                if (audioEvents != nullptr)
+                {
+                    audioEvents->emit(AudioEvent::ProjectileBlocked);
+                }
+                break;
+            }
+        }
+
+        if (!projectile.isActive()) continue;
+
         for (Bullet& bullet : bullets)
         {
             if (projectile.collidesWith(bullet))

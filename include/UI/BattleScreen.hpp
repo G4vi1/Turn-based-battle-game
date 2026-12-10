@@ -116,7 +116,6 @@ private:
 
     bool exitPointerHovered = false;
     bool closeRequested = false;
-    int lastMovementDirection = 0;
 };
 
 #endif

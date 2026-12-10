@@ -15,10 +15,10 @@ constexpr SoundDefinition DEFINITIONS[] = {
     {AudioEvent::MenuMove, "resources/audio/sfx/ui_move.wav", 0.35f, 0.07},
     {AudioEvent::Confirm, "resources/audio/sfx/ui_confirm.wav", 0.45f, 0.0},
     {AudioEvent::Cancel, "resources/audio/sfx/ui_cancel.wav", 0.45f, 0.0},
-    {AudioEvent::SoulDirectionChanged, "resources/audio/sfx/ui_move.wav", 0.18f, 0.09},
-    {AudioEvent::SoulShoot, "resources/audio/sfx/soul_shoot.wav", 0.25f, 0.10},
+    {AudioEvent::SoulShoot, "resources/audio/sfx/soul_shoot_blaster.ogg", 0.55f, 0.10},
     {AudioEvent::ProjectileDestroyed, "resources/audio/sfx/projectile_break.wav", 0.28f, 0.04},
-    {AudioEvent::HeroDamaged, "resources/audio/sfx/hero_damage.wav", 0.55f, 0.18},
+    {AudioEvent::ProjectileBlocked, "resources/audio/sfx/projectile_blocked.ogg", 0.50f, 0.05},
+    {AudioEvent::HeroDamaged, "resources/audio/sfx/hero_damage_heavy.ogg", 0.90f, 0.18},
     {AudioEvent::SoulAwakened, "resources/audio/sfx/soul_awaken.wav", 0.65f, 0.0},
     {AudioEvent::SkillUsed, "resources/audio/sfx/ui_confirm.wav", 0.35f, 0.0},
     {AudioEvent::Heal, "resources/audio/sfx/heal.wav", 0.55f, 0.0},
@@ -26,7 +26,7 @@ constexpr SoundDefinition DEFINITIONS[] = {
     {AudioEvent::Defend, "resources/audio/sfx/defend.wav", 0.50f, 0.0},
     {AudioEvent::BulletHellStarted, "resources/audio/sfx/restart.wav", 0.40f, 0.0},
     {AudioEvent::Victory, "resources/audio/sfx/victory.wav", 0.75f, 0.0},
-    {AudioEvent::GameOver, "resources/audio/sfx/game_over.wav", 0.75f, 0.0},
+    {AudioEvent::GameOver, "resources/audio/sfx/game_over_heavy.ogg", 1.0f, 0.0},
     {AudioEvent::Restart, "resources/audio/sfx/restart.wav", 0.55f, 0.0},
 };
 

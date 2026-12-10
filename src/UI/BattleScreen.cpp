@@ -154,20 +154,8 @@ void BattleScreen::update(float deltaTime, const InputState& input)
     // Real-time movement is only processed during the Bullet Hell phase.
     if (state != BattleScreenState::BULLET_HELL)
     {
-        lastMovementDirection = 0;
         return;
     }
-
-    const int movementDirection =
-        (input.moveUp ? 1 : 0) |
-        (input.moveDown ? 2 : 0) |
-        (input.moveLeft ? 4 : 0) |
-        (input.moveRight ? 8 : 0);
-    if (movementDirection != 0 && movementDirection != lastMovementDirection)
-    {
-        emitAudio(AudioEvent::SoulDirectionChanged);
-    }
-    lastMovementDirection = movementDirection;
 
     if (input.moveUp)
     {

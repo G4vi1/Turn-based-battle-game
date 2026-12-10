@@ -2,6 +2,7 @@
 #define BULLET_HELL_SOUL_PROJECTILE_HPP
 
 class Bullet;
+class Target;
 
 class SoulProjectile
 {
@@ -9,6 +10,7 @@ public:
     SoulProjectile(float x, float y, float speedY);
     void update(float deltaTime);
     bool collidesWith(const Bullet& bullet) const;
+    bool collidesWith(const Target& target) const;
     bool isOutsideArena() const;
     void deactivate();
     bool isActive() const;
