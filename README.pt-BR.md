@@ -68,9 +68,15 @@ flowchart TD
     Battle --> Characters[Character]
     Characters --> Skills[Skill]
     Characters --> Inventory[Inventory e Item]
-    Battle --> Arena[Bullet Hell Arena]
-    Arena --> Pattern[BulletPattern]
-    Arena --> Bullets[Bullet]
+    Characters --> PatternIds[Lista ordenada de PatternId]
+    Battle --> Director[AttackDirector]
+    Director --> Registry[PatternRegistry]
+    Registry --> Pattern[AttackPattern]
+    Battle --> Arena[Arena]
+    Arena --> Context[PatternContext]
+    Context --> Pattern
+    Context --> Emitter[BulletEmitter]
+    Emitter --> Bullets[Bullet]
     Arena --> Soul[Soul]
     Renderer --> Raylib[raylib]
     Input --> Raylib
@@ -94,10 +100,58 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 - **`Renderer`** encapsula as chamadas de desenho da raylib.
 - **`InputState`** separa eventos instantâneos, como confirmar, de estados contínuos, como manter uma direção pressionada.
 - **`BattleScreen`** controla os estados `ACTIONS`, `SKILLS`, `ITEMS`, `ENEMY_TURN`, `BULLET_HELL` e `FINISHED`.
-- **`Battle`** valida e executa habilidades, itens, defesa, turno inimigo e Bullet Hell.
-- **`Character`** guarda atributos, habilidades, padrões de ataque e inventário.
-- **`Arena`, `Soul`, `BulletPattern` e `Bullet`** implementam movimento, projéteis, colisões, invencibilidade temporária e dano em tempo real.
+- **`Battle`** é a ponte entre o combate por turnos e o runtime do Bullet Hell: inicia a fase, aplica o dano acumulado ao herói e resolve seu término.
+- **`Character`** guarda atributos, habilidades, inventário e uma lista ordenada de `PatternId`; não conhece as classes concretas dos ataques.
+- **`AttackDirector`** percorre a sequência registrada do inimigo uma vez e, depois disso, escolhe aleatoriamente entre os mesmos ataques. `reset()` reinicia a progressão.
+- **`PatternRegistry`** funciona como factory: converte um `PatternId` em um `std::unique_ptr<AttackPattern>` concreto.
+- **`AttackPattern`** define o contrato de ciclo de vida (`start`, `update`, `isFinished` e `reset`) e os metadados do ataque. **`TimedAttackPattern`** reutiliza a lógica de duração, intervalo entre ondas, aviso e encerramento.
+- **`PatternContext`** oferece a um padrão somente os serviços necessários: emissor, estado somente leitura da alma, dimensões da arena e gerador aleatório.
+- **`BulletEmitter`** é a porta controlada para criar projéteis; os padrões não recebem nem administram diretamente o `std::vector<Bullet>`.
+- **`Arena`** possui o padrão ativo, a `Soul` e os projéteis. Ela atualiza simulação, limites, colisões, invencibilidade temporária, remoção de projéteis e dano acumulado.
+- **`Soul`** trata movimento e invencibilidade; **`Bullet`** trata velocidade, perseguição opcional, colisão e saída da arena.
 - **`web/shell.html`** define o canvas responsivo, carregamento e modo tela cheia da versão Web.
+
+### Fluxo de uma fase Bullet Hell
+
+```mermaid
+sequenceDiagram
+    participant UI as BattleScreen
+    participant B as Battle
+    participant D as AttackDirector
+    participant R as PatternRegistry
+    participant A as Arena
+    participant P as AttackPattern
+
+    UI->>B: startEnemyBulletHell()
+    B->>D: next()
+    D-->>B: PatternId
+    B->>R: create(PatternId)
+    R-->>B: unique_ptr<AttackPattern>
+    B->>A: startPattern(pattern)
+    A->>P: start(PatternContext)
+    loop a cada quadro
+        UI->>B: movimento + updateBulletHell(deltaTime)
+        B->>A: update(deltaTime)
+        A->>P: update(context, deltaTime)
+        P->>A: projéteis via BulletEmitter
+        A-->>B: dano acumulado
+        B->>B: aplica somente o dano novo ao herói
+    end
+    UI->>B: resolveBulletHell()
+```
+
+Cada padrão declara `PatternMetadata` com identificador, nome, dificuldade, duração, dimensões próprias da arena e, opcionalmente, tempo de aviso. O `TimedAttackPattern` pausa a geração durante o aviso, chama `spawnWave()` no intervalo configurado e encerra no limite de duração. Ao terminar, a `Arena` remove inclusive projéteis perseguidores que ainda estejam visíveis, evitando fases sem fim.
+
+Os dez ataques atuais ficam em `include/BulletHell/Patterns/` e `src/BulletHell/Patterns/`. A ordem registrada para o Leviathan vai de `ShadowRain` (dificuldade 1) até `DreadMaze` (dificuldade 10); após executar essa sequência, o diretor passa a selecionar aleatoriamente entre eles.
+
+### Como adicionar um padrão
+
+1. Crie uma classe em `BulletHell/Patterns` derivada de `TimedAttackPattern` e implemente `spawnWave(PatternContext&)`. Sobrescreva `resetPatternState()` se o padrão guardar estado próprio.
+2. Adicione o novo valor ao enum `PatternId` e registre sua construção em `PatternRegistry::create`.
+3. Inclua o arquivo-fonte no target `game` do `CMakeLists.txt`.
+4. Adicione o `PatternId` ao personagem em `GameData/Characters.cpp`, na posição desejada da progressão.
+
+Essa separação mantém seleção, construção, temporização, emissão e simulação independentes. Um padrão novo descreve apenas o formato das ondas, sem duplicar colisão, dano, movimento da alma ou integração com a UI.
 
 ## Estrutura
 
@@ -111,10 +165,13 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 ├── flake.lock                 # Versões exatas do ambiente
 ├── include/
 │   ├── Actions/               # Interface Action e ações concretas
-│   ├── BulletHell/            # Arena, alma, projéteis e padrões
+│   ├── BulletHell/            # Runtime, seleção, factory, contexto e contratos
+│   │   └── Patterns/          # Declarações dos ataques concretos
 │   ├── GameData/              # Personagens e conteúdo inicial
 │   └── UI/                    # Renderer, tela, botões, barras e entrada
-├── src/                       # Implementações C++
+├── src/
+│   └── BulletHell/
+│       └── Patterns/          # Implementações das ondas de cada ataque
 ├── scripts/
 │   ├── build-web.sh           # Gera HTML, JavaScript e WebAssembly
 │   └── serve-web.sh           # Servidor local na porta 8000
