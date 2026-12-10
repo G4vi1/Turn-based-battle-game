@@ -40,6 +40,8 @@ add_executable(game
     src/BulletHell/BulletEmitter.cpp
     src/BulletHell/PatternRegistry.cpp
     src/BulletHell/Soul.cpp
+    src/BulletHell/SoulProjectile.cpp
+    src/BulletHell/Target.cpp
 
     src/BulletHell/Patterns/ShadowRain.cpp
     src/BulletHell/Patterns/DarkDownpour.cpp

@@ -5,6 +5,8 @@
 #include "BulletHell/AttackPattern.hpp"
 #include "BulletHell/Bullet.hpp"
 #include "BulletHell/Soul.hpp"
+#include "BulletHell/SoulProjectile.hpp"
+#include "BulletHell/Target.hpp"
 #include <memory>
 #include <random>
 #include <vector>
@@ -21,6 +23,8 @@ class Arena
 
         // Begins an attack pattern and owns it until the phase finishes.
         void startPattern(std::unique_ptr<AttackPattern> pattern);
+        void setSoulMode(SoulMode mode);
+        void shoot();
 
         // Updates the current pattern and every active bullet.
         void update(float deltaTime);
@@ -39,6 +43,8 @@ class Arena
         float getHeight() const;
         const Soul& getSoul() const;
         const std::vector<Bullet>& getBullets() const;
+        const std::vector<SoulProjectile>& getSoulProjectiles() const;
+        const std::vector<Target>& getTargets() const;
 
     private:
         float width; // The width of the arena
@@ -48,8 +54,12 @@ class Arena
         Soul soul; // The Soul object representing the player
         std::unique_ptr<AttackPattern> activePattern;
         std::vector<Bullet> bullets;
+        std::vector<SoulProjectile> soulProjectiles;
+        std::vector<Target> targets;
         int damageTaken;
         float hitInvincibilityDuration;
+        float shotCooldownRemaining = 0.0f;
+        float targetSpawnTimer = 0.0f;
         std::mt19937 random;
 
 };

@@ -19,7 +19,9 @@ Arena::Arena(float width, float height)
 
 void Arena::placeSoul(float startX, float startY, float speed)
 {
+    const SoulMode mode = soul.getMode();
     soul = Soul(startX, startY, speed);
+    soul.setMode(mode);
 }
 
 void Arena::moveSoulUp(float deltaTime)
@@ -49,6 +51,10 @@ void Arena::moveSoulRight(float deltaTime)
 void Arena::startPattern(std::unique_ptr<AttackPattern> pattern)
 {
     bullets.clear();
+    soulProjectiles.clear();
+    targets.clear();
+    shotCooldownRemaining = 0.0f;
+    targetSpawnTimer = 0.7f;
     damageTaken = 0;
     width = pattern->getMetadata().arenaWidth;
     height = pattern->getMetadata().arenaHeight;
@@ -65,15 +71,47 @@ void Arena::startPattern(std::unique_ptr<AttackPattern> pattern)
     }
 }
 
+void Arena::setSoulMode(SoulMode mode)
+{
+    soul.setMode(mode);
+}
+
+void Arena::shoot()
+{
+    if (!soul.canShoot() || shotCooldownRemaining > 0.0f || activePattern == nullptr)
+    {
+        return;
+    }
+
+    soulProjectiles.emplace_back(
+        soul.getX() + soul.getSize() / 2.0f - 3.0f,
+        soul.getY() - 6.0f,
+        -360.0f);
+    shotCooldownRemaining = 0.18f;
+}
+
 void Arena::update(float deltaTime)
 {
     soul.updateInvincibility(deltaTime);
+    shotCooldownRemaining = std::max(0.0f, shotCooldownRemaining - deltaTime);
 
     if (activePattern != nullptr)
     {
         BulletEmitter emitter(bullets);
         PatternContext context{emitter, soul, width, height, random};
         activePattern->update(context, deltaTime);
+    }
+
+    if (soul.canShoot() && activePattern != nullptr &&
+        activePattern->getWarningTimeRemaining() <= 0.0f)
+    {
+        targetSpawnTimer -= deltaTime;
+        if (targetSpawnTimer <= 0.0f)
+        {
+            std::uniform_real_distribution<float> position(0.0f, width - 24.0f);
+            targets.emplace_back(position(random), -24.0f, 80.0f, 24.0f, 5);
+            targetSpawnTimer = 0.85f;
+        }
     }
 
     for (Bullet& bullet : bullets)
@@ -89,6 +127,31 @@ void Arena::update(float deltaTime)
         }
     }
 
+    for (SoulProjectile& projectile : soulProjectiles)
+    {
+        projectile.update(deltaTime);
+        for (Bullet& bullet : bullets)
+        {
+            if (projectile.collidesWith(bullet))
+            {
+                bullet.deactivate();
+                projectile.deactivate();
+                break;
+            }
+        }
+    }
+
+    for (Target& target : targets)
+    {
+        target.update(deltaTime);
+        if (soul.canTakeDamage() && target.collidesWith(soul))
+        {
+            damageTaken += target.getDamage();
+            target.deactivate();
+            soul.startInvincibility(hitInvincibilityDuration);
+        }
+    }
+
     bullets.erase(
         std::remove_if(bullets.begin(),
                        bullets.end(),
@@ -99,11 +162,24 @@ void Arena::update(float deltaTime)
                        }),
         bullets.end());
 
+    soulProjectiles.erase(
+        std::remove_if(soulProjectiles.begin(), soulProjectiles.end(),
+                       [](const SoulProjectile& projectile)
+                       { return !projectile.isActive() || projectile.isOutsideArena(); }),
+        soulProjectiles.end());
+    targets.erase(
+        std::remove_if(targets.begin(), targets.end(),
+                       [this](const Target& target)
+                       { return !target.isActive() || target.isOutsideArena(height); }),
+        targets.end());
+
     // Pattern duration is the final limit for every attack. This is important
     // for homing bullets, which could otherwise remain inside the arena.
     if (activePattern != nullptr && activePattern->isFinished())
     {
         bullets.clear();
+        soulProjectiles.clear();
+        targets.clear();
         activePattern->reset();
         activePattern.reset();
     }
@@ -117,6 +193,8 @@ void Arena::reset()
         activePattern.reset();
     }
     bullets.clear();
+    soulProjectiles.clear();
+    targets.clear();
     damageTaken = 0;
     width = defaultWidth;
     height = defaultHeight;
@@ -156,4 +234,14 @@ const Soul& Arena::getSoul() const
 const std::vector<Bullet>& Arena::getBullets() const
 {
     return bullets;
+}
+
+const std::vector<SoulProjectile>& Arena::getSoulProjectiles() const
+{
+    return soulProjectiles;
+}
+
+const std::vector<Target>& Arena::getTargets() const
+{
+    return targets;
 }

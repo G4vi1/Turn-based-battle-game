@@ -52,6 +52,7 @@ InputState readInput()
     input.moveDown = IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN);
     input.moveLeft = IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT);
     input.moveRight = IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT);
+    input.shoot = IsKeyDown(KEY_Z);
     return input;
 }
 

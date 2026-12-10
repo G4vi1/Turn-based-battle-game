@@ -33,6 +33,7 @@ The project started as an object-oriented programming exercise and evolved into 
 | Go back | `X` |
 | Select with the mouse | Move and left-click |
 | Move the soul during Bullet Hell | Hold `WASD` or the arrow keys |
+| Shoot after the Soul awakens | Hold `Z` |
 | Close the desktop window | `Esc` or the window close button |
 
 In the Web version, click the game once if the browser is not sending keyboard input to the canvas yet.
@@ -107,8 +108,9 @@ On desktop, a `while` loop runs this sequence. On the Web, `emscripten_set_main_
 - **`AttackPattern`** defines the lifecycle (`start`, `update`, `isFinished`, and `reset`) and attack metadata. **`TimedAttackPattern`** shares duration, wave interval, warning, and completion logic.
 - **`PatternContext`** exposes only the services a pattern needs: the emitter, read-only Soul state, arena dimensions, and random generator.
 - **`BulletEmitter`** is the controlled projectile creation interface; patterns never own or directly manipulate the `std::vector<Bullet>`.
-- **`Arena`** owns the active pattern, `Soul`, and projectiles. It updates simulation, bounds, collisions, temporary invincibility, projectile removal, and accumulated damage.
-- **`Soul`** handles movement and invincibility; **`Bullet`** handles velocity, optional homing, collision, and arena exit.
+- **`Arena`** owns the active pattern, `Soul`, enemy projectiles, Soul shots, and targets. It updates simulation, firing cadence, bounds, collisions, temporary invincibility, entity removal, and accumulated damage.
+- **`Soul`** handles movement, invincibility, and its current mode. It is a dodge-only square for the first four patterns, then becomes an offensive triangle that can shoot.
+- **`SoulProjectile`** represents player shots and destroys the patterns' light-purple projectiles. **`Target`** represents indestructible dark-purple obstacles that must be dodged. **`Bullet`** remains responsible for enemy projectiles.
 - **`web/shell.html`** defines the responsive canvas, loading state, and fullscreen presentation.
 
 ### Bullet Hell phase flow

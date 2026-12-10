@@ -86,6 +86,15 @@ void Renderer::drawRect(
     DrawRectangleLinesEx(rectangle, 1.0f, color);
 }
 
+void Renderer::drawFilledTriangle(float x1, float y1, float x2, float y2,
+                                  float x3, float y3)
+{
+    const Color color{currentColor.r, currentColor.g, currentColor.b, currentColor.a};
+    // raylib expects the vertices in counter-clockwise order. Reordering the
+    // last two vertices makes the triangle a back face and it is culled.
+    DrawTriangle(Vector2{x1, y1}, Vector2{x2, y2}, Vector2{x3, y3}, color);
+}
+
 void Renderer::drawText(
     const char* text,
     float x,

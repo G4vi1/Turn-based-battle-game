@@ -347,6 +347,9 @@ bool Battle::startEnemyBulletHell(string& message)
     }
 
     activeBulletPatternName = selectedPattern->getMetadata().name;
+    bulletHellArena.setSoulMode(completedBulletHellPatterns >= 4
+                                    ? SoulMode::Shooter
+                                    : SoulMode::Basic);
     bulletHellArena.startPattern(std::move(selectedPattern));
     bulletHellInProgress = bulletHellArena.isPatternActive();
     bulletHellDamageApplied = 0;
@@ -416,6 +419,11 @@ void Battle::moveBulletHellSoulRight(float deltaTime)
     }
 }
 
+void Battle::shootBulletHellSoul()
+{
+    if (bulletHellInProgress) bulletHellArena.shoot();
+}
+
 bool Battle::isBulletHellActive() const
 {
     return bulletHellInProgress;
@@ -441,6 +449,8 @@ bool Battle::resolveBulletHell(string& message)
     }
 
     const int damageTaken = bulletHellArena.getDamageTaken();
+    ++completedBulletHellPatterns;
+    const bool justUnlockedShooter = completedBulletHellPatterns == 4;
     hero.resetDefense();
     bulletHellArena.reset();
     bulletHellInProgress = false;
@@ -448,6 +458,10 @@ bool Battle::resolveBulletHell(string& message)
 
     message = hero.getName() + " took " + to_string(damageTaken) +
               " damage from " + activeBulletPatternName + ".";
+    if (justUnlockedShooter)
+    {
+        message += " The Soul awakened! It can now shoot with Z.";
+    }
     activeBulletPatternName.clear();
     return true;
 }
@@ -470,6 +484,7 @@ void Battle::reset()
     bulletHellInProgress = false;
     bulletHellDamageApplied = 0;
     activeBulletPatternName.clear();
+    completedBulletHellPatterns = 0;
     attackDirector.reset();
 }
 

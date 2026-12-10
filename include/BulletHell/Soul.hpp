@@ -1,6 +1,8 @@
 #ifndef BULLET_HELL_SOUL_HPP
 #define BULLET_HELL_SOUL_HPP
 
+#include "BulletHell/SoulMode.hpp"
+
 class Soul
 {
     public:
@@ -50,6 +52,9 @@ class Soul
 
         // Returns the side length used for boundary and collision checks.
         float getSize() const;
+        void setMode(SoulMode mode);
+        SoulMode getMode() const;
+        bool canShoot() const;
 
     private:
 
@@ -58,6 +63,7 @@ class Soul
         float speed; // The speed at which the Soul moves
         float size; // The size of the Soul, used for collision detection
         float invincibilityTime;
+        SoulMode mode = SoulMode::Basic;
 };
 
 #endif

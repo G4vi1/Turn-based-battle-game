@@ -33,6 +33,7 @@ O projeto começou como um estudo de orientação a objetos e evoluiu para explo
 | Voltar | `X` |
 | Selecionar com o mouse | Movimento e clique esquerdo |
 | Mover a alma no Bullet Hell | `WASD` ou setas, mantendo a tecla pressionada |
+| Atirar após o despertar da alma | Manter `Z` pressionado |
 | Fechar a janela desktop | `Esc` ou botão de fechar |
 
 Na versão Web, clique uma vez sobre o jogo se o navegador ainda não estiver enviando o teclado para o canvas.
@@ -107,8 +108,9 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 - **`AttackPattern`** define o contrato de ciclo de vida (`start`, `update`, `isFinished` e `reset`) e os metadados do ataque. **`TimedAttackPattern`** reutiliza a lógica de duração, intervalo entre ondas, aviso e encerramento.
 - **`PatternContext`** oferece a um padrão somente os serviços necessários: emissor, estado somente leitura da alma, dimensões da arena e gerador aleatório.
 - **`BulletEmitter`** é a porta controlada para criar projéteis; os padrões não recebem nem administram diretamente o `std::vector<Bullet>`.
-- **`Arena`** possui o padrão ativo, a `Soul` e os projéteis. Ela atualiza simulação, limites, colisões, invencibilidade temporária, remoção de projéteis e dano acumulado.
-- **`Soul`** trata movimento e invencibilidade; **`Bullet`** trata velocidade, perseguição opcional, colisão e saída da arena.
+- **`Arena`** possui o padrão ativo, a `Soul`, projéteis inimigos, tiros da alma e alvos. Ela atualiza simulação, cadência de tiro, limites, colisões, invencibilidade temporária, remoção de entidades e dano acumulado.
+- **`Soul`** trata movimento, invencibilidade e o modo atual. Nos quatro primeiros padrões ela é quadrada e apenas desvia; depois assume o modo triangular ofensivo e pode atirar.
+- **`SoulProjectile`** representa os tiros do jogador e destrói os projéteis roxo-claro dos padrões. **`Target`** representa os obstáculos roxo-escuros indestrutíveis, que só podem ser desviados. **`Bullet`** continua responsável pelos projéteis inimigos.
 - **`web/shell.html`** define o canvas responsivo, carregamento e modo tela cheia da versão Web.
 
 ### Fluxo de uma fase Bullet Hell

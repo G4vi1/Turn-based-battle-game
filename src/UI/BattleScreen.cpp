@@ -174,6 +174,11 @@ void BattleScreen::update(float deltaTime, const InputState& input)
         battle.moveBulletHellSoulRight(deltaTime);
     }
 
+    if (input.shoot)
+    {
+        battle.shootBulletHellSoul();
+    }
+
     const double healthBeforeUpdate = hero.getHealth();
     battle.updateBulletHell(deltaTime);
 
@@ -713,11 +718,22 @@ void BattleScreen::drawBulletHell()
         renderer.setDrawColor(255, 220, 70, 255);
     }
 
-    renderer.drawFilledRect(
-        arenaX + soul.getX(),
-        arenaY + soul.getY(),
-        soul.getSize(),
-        soul.getSize());
+    if (soul.canShoot())
+    {
+        renderer.drawFilledTriangle(
+            arenaX + soul.getX() + soul.getSize() / 2.0f,
+            arenaY + soul.getY(),
+            arenaX + soul.getX(),
+            arenaY + soul.getY() + soul.getSize(),
+            arenaX + soul.getX() + soul.getSize(),
+            arenaY + soul.getY() + soul.getSize());
+    }
+    else
+    {
+        renderer.drawFilledRect(
+            arenaX + soul.getX(), arenaY + soul.getY(),
+            soul.getSize(), soul.getSize());
+    }
 
     renderer.setDrawColor(145, 75, 225, 255);
     for (const Bullet& bullet : arena.getBullets())
@@ -729,7 +745,24 @@ void BattleScreen::drawBulletHell()
             bullet.getHeight());
     }
 
-    renderer.drawText("DODGE!  WASD / ARROW KEYS", arenaX, 220, 18);
+    for (const Target& target : arena.getTargets())
+    {
+        renderer.setDrawColor(62, 22, 82, 255);
+        renderer.drawFilledRect(arenaX + target.getX(), arenaY + target.getY(),
+                                target.getSize(), target.getSize());
+    }
+
+    renderer.setDrawColor(255, 235, 120, 255);
+    for (const SoulProjectile& projectile : arena.getSoulProjectiles())
+    {
+        renderer.drawFilledRect(arenaX + projectile.getX(), arenaY + projectile.getY(),
+                                projectile.getSize(), projectile.getSize());
+    }
+
+    renderer.drawText(soul.canShoot()
+                          ? "DODGE + SHOOT!  MOVE: WASD / ARROWS  SHOOT: Z"
+                          : "DODGE!  WASD / ARROW KEYS",
+                      arenaX, 220, 18);
 }
 
 void BattleScreen::restartBattle()

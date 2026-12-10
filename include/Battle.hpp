@@ -40,6 +40,7 @@ public:
     void moveBulletHellSoulDown(float deltaTime);
     void moveBulletHellSoulLeft(float deltaTime);
     void moveBulletHellSoulRight(float deltaTime);
+    void shootBulletHellSoul();
     bool isBulletHellActive() const;
     bool isBulletHellReadyToResolve() const;
     bool resolveBulletHell(std::string& message);
@@ -61,6 +62,7 @@ private:
     bool bulletHellInProgress;
     int bulletHellDamageApplied = 0;
     std::string activeBulletPatternName;
+    int completedBulletHellPatterns = 0;
 
     // Stores the available actions for the battle.
 
