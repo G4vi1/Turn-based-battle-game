@@ -3,6 +3,14 @@
 
 #include "BulletHell/SoulMode.hpp"
 
+enum class SoulDirection
+{
+    Up,
+    Down,
+    Left,
+    Right
+};
+
 class Soul
 {
     public:
@@ -55,6 +63,8 @@ class Soul
         void setMode(SoulMode mode);
         SoulMode getMode() const;
         bool canShoot() const;
+        void setDirection(SoulDirection direction);
+        SoulDirection getDirection() const;
 
     private:
 
@@ -64,6 +74,7 @@ class Soul
         float size; // The size of the Soul, used for collision detection
         float invincibilityTime;
         SoulMode mode = SoulMode::Basic;
+        SoulDirection direction = SoulDirection::Up;
 };
 
 #endif

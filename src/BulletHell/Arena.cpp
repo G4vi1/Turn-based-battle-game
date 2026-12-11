@@ -78,6 +78,11 @@ void Arena::setSoulMode(SoulMode mode)
     soul.setMode(mode);
 }
 
+void Arena::setSoulDirection(SoulDirection direction)
+{
+    soul.setDirection(direction);
+}
+
 bool Arena::shoot()
 {
     if (!soul.canShoot() || shotCooldownRemaining > 0.0f || activePattern == nullptr)
@@ -85,10 +90,35 @@ bool Arena::shoot()
         return false;
     }
 
-    soulProjectiles.emplace_back(
-        soul.getX() + soul.getSize() / 2.0f - 3.0f,
-        soul.getY() - 6.0f,
-        -360.0f);
+    constexpr float projectileSize = 6.0f;
+    constexpr float projectileSpeed = 360.0f;
+    float projectileX = soul.getX() + soul.getSize() / 2.0f - projectileSize / 2.0f;
+    float projectileY = soul.getY() + soul.getSize() / 2.0f - projectileSize / 2.0f;
+    float speedX = 0.0f;
+    float speedY = 0.0f;
+
+    switch (soul.getDirection())
+    {
+        case SoulDirection::Up:
+            projectileY = soul.getY() - projectileSize;
+            speedY = -projectileSpeed;
+            break;
+        case SoulDirection::Down:
+            projectileY = soul.getY() + soul.getSize();
+            speedY = projectileSpeed;
+            break;
+        case SoulDirection::Left:
+            projectileX = soul.getX() - projectileSize;
+            speedX = -projectileSpeed;
+            break;
+        case SoulDirection::Right:
+            projectileX = soul.getX() + soul.getSize();
+            speedX = projectileSpeed;
+            break;
+    }
+
+    soulProjectiles.emplace_back(projectileX, projectileY, speedX, speedY,
+                                 width, height);
     shotCooldownRemaining = 0.18f;
     if (audioEvents != nullptr) audioEvents->emit(AudioEvent::SoulShoot);
     return true;

@@ -24,6 +24,7 @@ struct InputState
     bool moveDown = false;
     bool moveLeft = false;
     bool moveRight = false;
+    bool aimModifier = false;
     bool shoot = false;
 };
 

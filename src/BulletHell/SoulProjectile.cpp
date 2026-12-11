@@ -2,12 +2,18 @@
 #include "BulletHell/Bullet.hpp"
 #include "BulletHell/Target.hpp"
 
-SoulProjectile::SoulProjectile(float x, float y, float speedY)
-    : x(x), y(y), speedY(speedY)
+SoulProjectile::SoulProjectile(float x, float y, float speedX, float speedY,
+                               float arenaWidth, float arenaHeight)
+    : x(x), y(y), speedX(speedX), speedY(speedY),
+      arenaWidth(arenaWidth), arenaHeight(arenaHeight)
 {
 }
 
-void SoulProjectile::update(float deltaTime) { y += speedY * deltaTime; }
+void SoulProjectile::update(float deltaTime)
+{
+    x += speedX * deltaTime;
+    y += speedY * deltaTime;
+}
 
 bool SoulProjectile::collidesWith(const Bullet& bullet) const
 {
@@ -23,7 +29,11 @@ bool SoulProjectile::collidesWith(const Target& target) const
            y < target.getY() + target.getSize() && y + size > target.getY();
 }
 
-bool SoulProjectile::isOutsideArena() const { return y + size < 0.0f; }
+bool SoulProjectile::isOutsideArena() const
+{
+    return x + size < 0.0f || x > arenaWidth ||
+           y + size < 0.0f || y > arenaHeight;
+}
 void SoulProjectile::deactivate() { active = false; }
 bool SoulProjectile::isActive() const { return active; }
 float SoulProjectile::getX() const { return x; }

@@ -42,6 +42,7 @@ public:
     void moveBulletHellSoulDown(float deltaTime);
     void moveBulletHellSoulLeft(float deltaTime);
     void moveBulletHellSoulRight(float deltaTime);
+    void aimBulletHellSoul(SoulDirection direction);
     bool shootBulletHellSoul();
     bool isBulletHellActive() const;
     bool isBulletHellReadyToResolve() const;

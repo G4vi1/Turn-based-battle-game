@@ -16,7 +16,7 @@ O projeto começou como um estudo de orientação a objetos e evoluiu para explo
 - HP, MP, inventário e validação de mana.
 - Comportamento básico do inimigo.
 - Fases Bullet Hell com diferentes padrões de projéteis.
-- Progressão da alma: quadrado defensivo nos quatro primeiros ataques e triângulo ofensivo nos seguintes.
+- Progressão da alma: quadrado defensivo nos dois primeiros ataques e triângulo ofensivo a partir do terceiro.
 - Tiros que destroem projéteis roxo-claro e são bloqueados por obstáculos roxo-escuros indestrutíveis.
 - Dano e barras de vida atualizados durante o Bullet Hell.
 - Efeitos sonoros para interface, combate, Bullet Hell e resultado da batalha.
@@ -121,13 +121,13 @@ No desktop, um `while` chama essa sequência. Na Web, `emscripten_set_main_loop`
 - **`PatternContext`** oferece a um padrão somente os serviços necessários: emissor, estado somente leitura da alma, dimensões da arena e gerador aleatório.
 - **`BulletEmitter`** é a porta controlada para criar projéteis; os padrões não recebem nem administram diretamente o `std::vector<Bullet>`.
 - **`Arena`** possui o padrão ativo, a `Soul`, projéteis inimigos, tiros da alma e alvos. Ela atualiza simulação, cadência de tiro, limites, colisões, invencibilidade temporária, remoção de entidades e dano acumulado.
-- **`Soul`** trata movimento, invencibilidade e o modo atual. Nos quatro primeiros padrões ela é quadrada e apenas desvia; depois assume o modo triangular ofensivo e pode atirar.
+- **`Soul`** trata movimento, invencibilidade, direção e o modo atual. Nos dois primeiros padrões ela é quadrada e apenas desvia; a partir do terceiro assume o modo triangular ofensivo, pode mirar com `Espaço` + WASD/setas e atirar com `Z`.
 - **`SoulProjectile`** representa os tiros do jogador e destrói os projéteis roxo-claro dos padrões. Ao colidir com um **`Target`** roxo-escuro, o tiro para e o obstáculo permanece; esses obstáculos são indestrutíveis e precisam ser desviados. **`Bullet`** continua responsável pelos projéteis inimigos.
 - **`web/shell.html`** define o canvas responsivo, carregamento e modo tela cheia da versão Web.
 
 ### Progressão e colisões da alma
 
-Os quatro primeiros padrões são `ShadowRain`, `DarkDownpour`, `AbyssalBarrage` e `TwinEclipse`. Neles, a alma é um quadrado e só pode se mover. Ao concluir o quarto padrão, ela desperta como um triângulo e passa a disparar mantendo `Z` pressionado.
+Nos dois primeiros padrões, a alma é um quadrado e só pode se mover. Ao concluir o segundo padrão, ela desperta como um triângulo para o terceiro ataque, pode mirar com `Espaço` + WASD/setas e passa a disparar mantendo `Z` pressionado.
 
 No modo ofensivo, os projéteis roxo-claro dos ataques existentes podem ser destruídos. Os quadrados roxo-escuros adicionais não recebem dano: eles absorvem o tiro, emitem um efeito de bloqueio e continuam atravessando a arena. A cadência, as colisões e a remoção dos tiros são controladas pela `Arena`, independentemente da taxa de quadros.
 

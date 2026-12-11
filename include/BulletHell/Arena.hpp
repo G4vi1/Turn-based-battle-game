@@ -26,6 +26,7 @@ class Arena
         // Begins an attack pattern and owns it until the phase finishes.
         void startPattern(std::unique_ptr<AttackPattern> pattern);
         void setSoulMode(SoulMode mode);
+        void setSoulDirection(SoulDirection direction);
         bool shoot();
 
         // Updates the current pattern and every active bullet.

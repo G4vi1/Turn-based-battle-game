@@ -19,6 +19,8 @@ private:
     std::array<Sound, EVENT_COUNT> sounds{};
     std::array<bool, EVENT_COUNT> loaded{};
     std::array<double, EVENT_COUNT> lastPlayedAt{};
+    double lastBulletHellSoundAt = -1000.0;
+    int lastBulletHellPriority = 0;
     bool ready = false;
 };
 

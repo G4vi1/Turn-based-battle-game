@@ -7,7 +7,8 @@ class Target;
 class SoulProjectile
 {
 public:
-    SoulProjectile(float x, float y, float speedY);
+    SoulProjectile(float x, float y, float speedX, float speedY,
+                   float arenaWidth, float arenaHeight);
     void update(float deltaTime);
     bool collidesWith(const Bullet& bullet) const;
     bool collidesWith(const Target& target) const;
@@ -21,7 +22,10 @@ public:
 private:
     float x;
     float y;
+    float speedX;
     float speedY;
+    float arenaWidth;
+    float arenaHeight;
     float size = 6.0f;
     bool active = true;
 };

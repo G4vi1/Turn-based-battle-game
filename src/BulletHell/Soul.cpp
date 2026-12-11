@@ -106,3 +106,5 @@ float Soul::getSize() const
 void Soul::setMode(SoulMode newMode) { mode = newMode; }
 SoulMode Soul::getMode() const { return mode; }
 bool Soul::canShoot() const { return mode == SoulMode::Shooter; }
+void Soul::setDirection(SoulDirection newDirection) { direction = newDirection; }
+SoulDirection Soul::getDirection() const { return direction; }

@@ -157,22 +157,37 @@ void BattleScreen::update(float deltaTime, const InputState& input)
         return;
     }
 
-    if (input.moveUp)
+    if (input.aimModifier)
+    {
+        // Space turns movement keys into aiming keys. Opposing inputs cancel
+        // each other; vertical input wins when a diagonal is held.
+        if (input.moveUp != input.moveDown)
+        {
+            battle.aimBulletHellSoul(input.moveUp ? SoulDirection::Up
+                                                  : SoulDirection::Down);
+        }
+        else if (input.moveLeft != input.moveRight)
+        {
+            battle.aimBulletHellSoul(input.moveLeft ? SoulDirection::Left
+                                                    : SoulDirection::Right);
+        }
+    }
+    else if (input.moveUp)
     {
         battle.moveBulletHellSoulUp(deltaTime);
     }
 
-    if (input.moveDown)
+    if (!input.aimModifier && input.moveDown)
     {
         battle.moveBulletHellSoulDown(deltaTime);
     }
 
-    if (input.moveLeft)
+    if (!input.aimModifier && input.moveLeft)
     {
         battle.moveBulletHellSoulLeft(deltaTime);
     }
 
-    if (input.moveRight)
+    if (!input.aimModifier && input.moveRight)
     {
         battle.moveBulletHellSoulRight(deltaTime);
     }
@@ -749,13 +764,27 @@ void BattleScreen::drawBulletHell()
 
     if (soul.canShoot())
     {
-        renderer.drawFilledTriangle(
-            arenaX + soul.getX() + soul.getSize() / 2.0f,
-            arenaY + soul.getY(),
-            arenaX + soul.getX(),
-            arenaY + soul.getY() + soul.getSize(),
-            arenaX + soul.getX() + soul.getSize(),
-            arenaY + soul.getY() + soul.getSize());
+        const float left = arenaX + soul.getX();
+        const float right = left + soul.getSize();
+        const float top = arenaY + soul.getY();
+        const float bottom = top + soul.getSize();
+        const float centerX = (left + right) / 2.0f;
+        const float centerY = (top + bottom) / 2.0f;
+        switch (soul.getDirection())
+        {
+            case SoulDirection::Up:
+                renderer.drawFilledTriangle(centerX, top, left, bottom, right, bottom);
+                break;
+            case SoulDirection::Down:
+                renderer.drawFilledTriangle(centerX, bottom, right, top, left, top);
+                break;
+            case SoulDirection::Left:
+                renderer.drawFilledTriangle(left, centerY, right, bottom, right, top);
+                break;
+            case SoulDirection::Right:
+                renderer.drawFilledTriangle(right, centerY, left, top, left, bottom);
+                break;
+        }
     }
     else
     {
@@ -789,7 +818,7 @@ void BattleScreen::drawBulletHell()
     }
 
     renderer.drawText(soul.canShoot()
-                          ? "DODGE + SHOOT!  MOVE: WASD / ARROWS  SHOOT: Z"
+                          ? "MOVE: WASD / ARROWS  AIM: SPACE + DIRECTION  SHOOT: Z"
                           : "DODGE!  WASD / ARROW KEYS",
                       arenaX, 220, 18);
 }

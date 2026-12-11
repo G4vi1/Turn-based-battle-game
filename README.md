@@ -16,7 +16,7 @@ The project started as an object-oriented programming exercise and evolved into 
 - HP, MP, inventory, and mana validation.
 - Basic enemy behavior.
 - Bullet Hell phases with several projectile patterns.
-- Soul progression: a defensive square for the first four attacks and an offensive triangle afterward.
+- Soul progression: a defensive square for the first two attacks and an offensive triangle from the third attack onward.
 - Shots that destroy light-purple projectiles and are blocked by indestructible dark-purple obstacles.
 - Live damage and health-bar updates during Bullet Hell.
 - Sound effects for the interface, combat, Bullet Hell, and battle results.
@@ -121,13 +121,13 @@ On desktop, a `while` loop runs this sequence. On the Web, `emscripten_set_main_
 - **`PatternContext`** exposes only the services a pattern needs: the emitter, read-only Soul state, arena dimensions, and random generator.
 - **`BulletEmitter`** is the controlled projectile creation interface; patterns never own or directly manipulate the `std::vector<Bullet>`.
 - **`Arena`** owns the active pattern, `Soul`, enemy projectiles, Soul shots, and targets. It updates simulation, firing cadence, bounds, collisions, temporary invincibility, entity removal, and accumulated damage.
-- **`Soul`** handles movement, invincibility, and its current mode. It is a dodge-only square for the first four patterns, then becomes an offensive triangle that can shoot.
+- **`Soul`** handles movement, invincibility, and its current mode. It is a dodge-only square for the first two patterns, then becomes an offensive triangle that can shoot from the third attack onward.
 - **`SoulProjectile`** represents player shots and destroys the patterns' light-purple projectiles. When a shot collides with a dark-purple **`Target`**, the shot stops and the obstacle remains; these obstacles are indestructible and must be dodged. **`Bullet`** remains responsible for enemy projectiles.
 - **`web/shell.html`** defines the responsive canvas, loading state, and fullscreen presentation.
 
 ### Soul progression and collisions
 
-The first four patterns are `ShadowRain`, `DarkDownpour`, `AbyssalBarrage`, and `TwinEclipse`. During them, the Soul is a movement-only square. After completing the fourth pattern, it awakens as a triangle and can shoot by holding `Z`.
+During the first two patterns, the Soul is a movement-only square. After completing the second pattern, it awakens as a triangle for the third attack and can shoot by holding `Z`. Hold `Space` with WASD or an arrow key to turn it and choose the firing direction.
 
 In offensive mode, the existing attacks' light-purple projectiles can be destroyed. The additional dark-purple squares cannot be damaged: they absorb the shot, play a blocked-shot effect, and continue through the arena. Firing cadence, collisions, and shot removal are controlled by `Arena` independently of frame rate.
 
